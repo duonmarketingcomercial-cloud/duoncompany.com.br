@@ -1,0 +1,19 @@
+rules_version = '2';
+// Arquivos do sistema DUON: a equipe envia; quem está logado pode abrir pelos links do sistema.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verificado() {
+      return request.auth != null && request.auth.token.email != null
+        && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com');
+    }
+    function equipe() {
+      return verificado() && (request.auth.token.email.lower() in ['__DONA__']
+        || firestore.exists(/databases/(default)/documents/equipe/$(request.auth.token.email.lower())));
+    }
+    match /arquivos/{todos=**} {
+      allow read: if verificado();
+      allow write: if equipe() && request.resource.size < 200 * 1024 * 1024;
+      allow delete: if equipe();
+    }
+  }
+}

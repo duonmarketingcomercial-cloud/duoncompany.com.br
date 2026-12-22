@@ -1,0 +1,188 @@
+/* Ponte entre o sistema DUON e o Firebase.
+   O sistema foi escrito para a API window.claude.use(...). Este arquivo oferece a mesma API
+   usando Firebase Auth (login), Firestore (dados) e Storage (arquivos). */
+import { initializeApp } from 'firebase/app';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload } from 'firebase/auth';
+import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { firebaseConfig, OWNERS } from './config.js';
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = 'pt';
+const fs = getFirestore(app);
+let storage = null;
+try { storage = getStorage(app); } catch (e) { storage = null; }
+
+const S = { user: null, email: '', role: null, nome: '' }; // role: 'dono' | 'equipe' | 'cliente'
+let resolveReady; const ready = new Promise(r => (resolveReady = r));
+
+/* ---------- conversão de dados (o Firestore não aceita undefined nem lista dentro de lista) ---------- */
+function enc(v) {
+  if (v === undefined || typeof v === 'function') return undefined;
+  if (v === null || typeof v !== 'object') return (typeof v === 'number' && !isFinite(v)) ? null : v;
+  if (v instanceof Date) return v.toISOString();
+  if (Array.isArray(v)) return v.map(x => Array.isArray(x) ? { __a: enc(x) } : (enc(x) === undefined ? null : enc(x)));
+  const o = {}; for (const k in v) { const e = enc(v[k]); if (e !== undefined) o[k] = e; } return o;
+}
+function dec(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (typeof v.toDate === 'function') return v.toDate().toISOString();
+  if (Array.isArray(v)) return v.map(dec);
+  const ks = Object.keys(v); if (ks.length === 1 && ks[0] === '__a' && Array.isArray(v.__a)) return v.__a.map(dec);
+  const o = {}; for (const k of ks) o[k] = dec(v[k]); return o;
+}
+const wrapDoc = s => ({ id: s.id, exists: s.exists(), data: () => (s.exists() ? dec(s.data()) : undefined), metadata: { fromCache: s.metadata.fromCache } });
+const autoId = () => doc(collection(fs, '_')).id;
+
+/* Coleções que só a dona vê inteiras. Os outros veem só o que é deles (campo pessoa). */
+const PESSOAIS = ['fin', 'folha', 'ganhos', 'uber'];
+const CONFIG_EQUIPE = ['geral'];
+
+function mkDoc(p) {
+  return {
+    id: p.split('/').pop(), path: p,
+    async get() { return wrapDoc(await getDoc(doc(fs, p))); },
+    async set(d) { await setDoc(doc(fs, p), enc(d) || {}); },
+    async update(d) { await updateDoc(doc(fs, p), enc(d) || {}); },
+    async delete() { await deleteDoc(doc(fs, p)); },
+    onSnapshot(next, err) { return onSnapshot(doc(fs, p), s => next(wrapDoc(s)), err || (e => console.warn('[duon]', p, e.code || e))); },
+    collection: c => mkCol(p + '/' + c)
+  };
+}
+function mkCol(p) {
+  return {
+    path: p,
+    doc: id => mkDoc(p + '/' + (id || autoId())),
+    onSnapshot(next, err) {
+      const onErr = err || (e => console.warn('[duon]', p, e.code || e));
+      if (S.role !== 'dono' && p === 'config') {
+        // a equipe só lê configurações gerais (nunca o financeiro)
+        const docs = {}; const emit = () => next({ docs: Object.values(docs), metadata: { fromCache: false } });
+        const uns = CONFIG_EQUIPE.map(id => onSnapshot(doc(fs, 'config/' + id), s => { if (s.exists()) docs[id] = wrapDoc(s); else delete docs[id]; emit(); }, onErr));
+        return () => uns.forEach(u => u());
+      }
+      let q = collection(fs, p);
+      if (S.role !== 'dono' && PESSOAIS.includes(p)) q = query(q, where('pessoa', '==', S.nome || '-'));
+      return onSnapshot(q, s => next({ docs: s.docs.map(wrapDoc), metadata: { fromCache: s.metadata.fromCache } }), onErr);
+    }
+  };
+}
+const dbApi = { doc: mkDoc, collection: mkCol };
+
+const userApi = {
+  canEdit: async () => S.role === 'dono' || S.role === 'equipe',
+  isOwner: async () => S.role === 'dono',
+  can: async () => S.role === 'dono' || S.role === 'equipe',
+  id: async () => S.email,
+  me: async () => ({ id: S.email, name: S.nome || (S.user && S.user.displayName) || S.email, email: S.email }),
+  profiles: async ids => Object.fromEntries((ids || []).map(i => [i, { id: i, name: i }])),
+  search: async q => { const e = String(q || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? [{ id: e, name: e }] : []; }
+};
+
+const assetsApi = {
+  async upload(blob) {
+    if (!storage) throw new Error('Armazenamento de arquivos ainda não ativado no Firebase.');
+    const nome = (blob && blob.name ? blob.name : 'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-80);
+    const path = `arquivos/${new Date().toISOString().slice(0, 7)}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}-${nome}`;
+    const r = ref(storage, path);
+    await uploadBytes(r, blob, { contentType: blob.type || 'application/octet-stream' });
+    const url = await getDownloadURL(r);
+    return { id: path, url, contentType: blob.type || '' };
+  }
+};
+
+window.claude = {
+  use: async name => {
+    await ready;
+    if (!S.role) return null;
+    if (name === 'db') return dbApi;
+    if (name === 'user') return userApi;
+    if (name === 'assets') return S.role === 'cliente' ? null : assetsApi;
+    return null; // mcp (agenda), desktop etc. ainda não disponíveis nesta versão
+  }
+};
+window.DUON_FB = { sair: () => signOut(auth).then(() => location.reload()), get nome() { return S.nome; }, get email() { return S.email; }, get papel() { return S.role; } };
+
+/* ---------- tela de login ---------- */
+const css = `
+#dlg{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 10% -10%,#a3153a 0,transparent 60%),linear-gradient(160deg,#5a0718,#2a0710 70%);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#2a0710}
+#dlg .c{width:min(420px,100%);background:#fff;border-radius:24px;padding:30px 28px;box-shadow:0 30px 80px rgb(0 0 0/.35);display:grid;gap:14px}
+#dlg .lg{display:flex;align-items:center;gap:12px}#dlg .lg .lgo{flex:none;width:44px;height:44px;border-radius:12px;background:#7a0f22;color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;line-height:1;font-style:normal}
+#dlg .lg .lgt{display:block;font-weight:800;letter-spacing:.16em;font-size:18px;line-height:1.15;white-space:nowrap}#dlg .lg small{display:block;letter-spacing:.04em;font-weight:500;color:#7a6f73;font-size:12px;white-space:nowrap}
+#dlg h1{margin:4px 0 0;font-size:22px}#dlg p{margin:0;color:#6b5e63}
+#dlg button{min-height:46px;border-radius:12px;border:1px solid #e4d6da;background:#fff;color:#2a0710;font:600 15px/1 inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px}
+#dlg button.p{background:#7a0f22;border-color:#7a0f22;color:#fff}#dlg button:hover{filter:brightness(.97)}#dlg button:disabled{opacity:.6;cursor:wait}
+#dlg label{display:grid;gap:6px;font-weight:600;font-size:13px;color:#4a3d42}#dlg input{min-height:46px;border-radius:12px;border:1px solid #e4d6da;padding:0 14px;font:inherit;outline:none}#dlg input:focus{border-color:#7a0f22;box-shadow:0 0 0 3px rgb(122 15 34/.15)}
+#dlg .or{display:flex;align-items:center;gap:10px;color:#9b8c91;font-size:12px}#dlg .or:before,#dlg .or:after{content:"";flex:1;height:1px;background:#eee2e5}
+#dlg .lk{border:0;background:none;min-height:auto;padding:0;color:#7a0f22;font-weight:600;font-size:13.5px;text-decoration:underline;justify-content:flex-start}
+#dlg .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}#dlg .er{color:#b3261e;font-size:13.5px;min-height:1em}#dlg .ok{color:#1f7a45;font-size:13.5px}
+@media(prefers-color-scheme:dark){#dlg .c{background:#1d1115;color:#f3e9ec}#dlg p{color:#bfaeb4}#dlg button{background:#2a1a1f;color:#f3e9ec;border-color:#3d2a30}#dlg input{background:#2a1a1f;color:#f3e9ec;border-color:#3d2a30}#dlg label{color:#d9c8ce}}
+`;
+const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const MSG = {
+  'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Não existe conta com esse e-mail. Use “Primeiro acesso”.',
+  'auth/email-already-in-use': 'Esse e-mail já tem conta. Use “Entrar” ou “Esqueci a senha”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+  'auth/invalid-email': 'E-mail inválido.', 'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de terminar.', 'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.', 'auth/network-request-failed': 'Sem conexão com a internet.', 'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase (Authentication → Configurações → Domínios autorizados).'
+};
+const em = e => MSG[e && e.code] || ('Não foi possível entrar (' + ((e && e.code) || 'erro') + ').');
+let box = null;
+function tela(html) {
+  if (!box) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); box = document.createElement('div'); box.id = 'dlg'; document.body.append(box); }
+  box.innerHTML = `<div class="c" role="dialog" aria-labelledby="dlt"><div class="lg"><i class="lgo">D</i><div class="lgt">DUON<small>Company · Studio</small></div></div>${html}</div>`;
+  return box;
+}
+const $ = s => box.querySelector(s);
+function telaLogin(modo, aviso) {
+  const cad = modo === 'cadastro';
+  tela(`<h1 id="dlt">${cad ? 'Primeiro acesso' : 'Entrar'}</h1><p>${cad ? 'Crie uma senha para o e-mail que a DUON cadastrou para você.' : 'Use o e-mail cadastrado pela DUON.'}</p>
+   <button type="button" id="gg">${G} Entrar com Google</button><div class="or">ou com e-mail e senha</div>
+   <form id="fm" style="display:grid;gap:12px"><label>E-mail<input id="ue" type="email" autocomplete="email" required></label>
+   <label>${cad ? 'Crie uma senha (mínimo 6 caracteres)' : 'Senha'}<input id="up" type="password" autocomplete="${cad ? 'new-password' : 'current-password'}" required minlength="6"></label>
+   <p class="er" id="er" role="alert"></p>${aviso ? `<p class="ok">${aviso}</p>` : ''}<button class="p" id="go">${cad ? 'Criar acesso' : 'Entrar'}</button></form>
+   <div class="row"><button type="button" class="lk" id="sw">${cad ? 'Já tenho senha · Entrar' : 'Primeiro acesso · Criar senha'}</button>${cad ? '' : '<button type="button" class="lk" id="fg">Esqueci a senha</button>'}</div>`);
+  $('#gg').onclick = async () => { $('#er').textContent = ''; try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('#er').textContent = em(e); } };
+  $('#sw').onclick = () => telaLogin(cad ? 'entrar' : 'cadastro');
+  if ($('#fg')) $('#fg').onclick = async () => { const e = $('#ue').value.trim(); if (!e) { $('#er').textContent = 'Digite seu e-mail acima e clique de novo em “Esqueci a senha”.'; $('#ue').focus(); return; }
+    try { await sendPasswordResetEmail(auth, e); telaLogin('entrar', 'Enviamos um link para criar uma nova senha em ' + e + '. Confira também o spam.'); } catch (x) { $('#er').textContent = em(x); } };
+  $('#fm').onsubmit = async ev => { ev.preventDefault(); const b = $('#go'); b.disabled = true; $('#er').textContent = '';
+    const e = $('#ue').value.trim(), p = $('#up').value;
+    try { if (cad) { const c = await createUserWithEmailAndPassword(auth, e, p); await sendEmailVerification(c.user); } else await signInWithEmailAndPassword(auth, e, p); }
+    catch (x) { $('#er').textContent = em(x); b.disabled = false; } };
+}
+function telaVerificar(u) {
+  tela(`<h1 id="dlt">Confirme seu e-mail</h1><p>Enviamos um link de confirmação para <b>${u.email}</b>. Abra o e-mail (confira também o spam), clique no link e depois volte aqui.</p>
+   <p class="er" id="er"></p><button class="p" id="jc">Já confirmei</button><button id="rs">Reenviar e-mail</button><button class="lk" id="sx">Usar outra conta</button>`);
+  $('#jc').onclick = async () => { await reload(u); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); entrar(auth.currentUser); } else $('#er').textContent = 'Ainda não aparece como confirmado. Clique no link do e-mail e tente de novo.'; };
+  $('#rs').onclick = async () => { try { await sendEmailVerification(u); $('#er').textContent = 'E-mail reenviado.'; } catch (e) { $('#er').textContent = em(e); } };
+  $('#sx').onclick = () => signOut(auth);
+}
+function telaSemAcesso() {
+  tela(`<h1 id="dlt">Acesso ainda não liberado</h1><p>Você entrou como <b>${S.email}</b>, mas esse e-mail ainda não foi liberado pela DUON. Peça para a Natasha liberar o seu acesso com este e-mail.</p>
+   <button class="p" id="rt">Tentar de novo</button><button class="lk" id="sx">Usar outra conta</button>`);
+  $('#rt').onclick = () => location.reload(); $('#sx').onclick = () => signOut(auth).then(() => location.reload());
+}
+
+let entrou = false;
+async function entrar(u) {
+  if (entrou) return;
+  S.user = u; S.email = String(u.email || '').toLowerCase();
+  if (OWNERS.map(x => x.toLowerCase()).includes(S.email)) { S.role = 'dono'; S.nome = 'Natasha'; }
+  else {
+    try { const s = await getDoc(doc(fs, 'equipe/' + S.email)); if (s.exists()) { const d = s.data(); S.role = 'equipe'; S.nome = d.nome || ''; } } catch (e) { console.warn('[duon] equipe', e.code || e); }
+    if (!S.role) {
+      try { const s = await getDoc(doc(fs, 'portal/' + S.email)); if (s.exists()) S.role = 'cliente'; } catch (e) { /* sem acesso */ }
+    }
+  }
+  if (!S.role) { telaSemAcesso(); return; }
+  entrou = true; if (box) { box.remove(); box = null; }
+  resolveReady();
+}
+onAuthStateChanged(auth, u => {
+  if (!u) { if (!entrou) telaLogin('entrar'); return; }
+  const google = u.providerData.some(p => p.providerId === 'google.com');
+  if (!u.emailVerified && !google) { telaVerificar(u); return; }
+  entrar(u);
+});

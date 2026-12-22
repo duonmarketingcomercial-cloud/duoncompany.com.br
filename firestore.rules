@@ -1,0 +1,79 @@
+rules_version = '2';
+// Regras de segurança do sistema DUON.
+// Donas (veem tudo): lista OWNERS abaixo. Equipe: e-mails liberados em /equipe. Clientes: só o próprio portal.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function OWNERS() { return ['__DONA__']; }
+    function logado() { return request.auth != null && request.auth.token.email != null; }
+    function verificado() {
+      return logado() && (request.auth.token.email_verified == true
+        || request.auth.token.firebase.sign_in_provider == 'google.com');
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function dona() { return verificado() && email() in OWNERS(); }
+    function membro() { return verificado() && exists(/databases/$(database)/documents/equipe/$(email())); }
+    function equipe() { return dona() || membro(); }
+    function meuNome() { return get(/databases/$(database)/documents/equipe/$(email())).data.nome; }
+
+    // Quem tem acesso
+    match /equipe/{e} {
+      allow get: if dona() || (verificado() && e == email());
+      allow list, write: if dona();
+    }
+
+    // Operação: toda a equipe lê e escreve
+    match /clientes/{id} { allow read, write: if equipe(); }
+    match /campanhas/{id} { allow read, write: if equipe(); }
+    match /pecas/{id} { allow read, write: if equipe(); }
+    match /tarefas/{id} { allow read, write: if equipe(); }
+    match /leads/{id} { allow read, write: if equipe(); }
+    match /studio/{id} { allow read, write: if equipe(); }
+    match /captacoes/{id} { allow read, write: if equipe(); }
+
+    // Configurações: o financeiro e a lista de acessos são só da dona
+    match /config/{id} {
+      allow read: if dona() || (equipe() && id == 'geral');
+      allow write: if dona();
+    }
+
+    // Financeiro: só a dona. A equipe vê e cria apenas os próprios reembolsos (ids rb-...).
+    match /fin/{id} {
+      allow read: if dona() || (membro() && resource.data.pessoa == meuNome());
+      allow create: if dona() || (membro() && id.matches('rb-.*')
+        && request.resource.data.pessoa == meuNome() && request.resource.data.status == 'Pendente');
+      allow update: if dona() || (membro() && id.matches('rb-.*')
+        && resource.data.pessoa == meuNome() && resource.data.status == 'Pendente'
+        && request.resource.data.pessoa == meuNome() && request.resource.data.status == 'Pendente');
+      allow delete: if dona() || (membro() && id.matches('rb-.*')
+        && resource.data.pessoa == meuNome() && resource.data.status == 'Pendente');
+    }
+    // Salários e ganhos: só a dona escreve; cada pessoa lê só o que é dela
+    match /folha/{id} {
+      allow read: if dona() || (membro() && resource.data.pessoa == meuNome());
+      allow write: if dona();
+    }
+    match /ganhos/{id} {
+      allow read: if dona() || (membro() && resource.data.pessoa == meuNome());
+      allow write: if dona();
+    }
+    // Uber: cada pessoa lança e corrige as próprias corridas enquanto não foram pagas
+    match /uber/{id} {
+      allow read: if dona() || (membro() && resource.data.pessoa == meuNome());
+      allow create: if dona() || (membro() && request.resource.data.pessoa == meuNome()
+        && request.resource.data.get('lancado', false) == false);
+      allow update: if dona() || (membro() && resource.data.pessoa == meuNome() && resource.data.get('lancado', false) == false
+        && request.resource.data.pessoa == meuNome() && request.resource.data.get('lancado', false) == false);
+      allow delete: if dona() || (membro() && resource.data.pessoa == meuNome() && resource.data.get('lancado', false) == false);
+    }
+
+    // Portal do cliente: a equipe mantém; o cliente lê só o próprio e responde aprovações/seleções
+    match /portal/{cliente} {
+      allow read: if equipe() || (verificado() && cliente == email());
+      allow write: if equipe();
+      match /{sub}/{doc} {
+        allow read: if equipe() || (verificado() && cliente == email());
+        allow write: if equipe() || (verificado() && cliente == email() && sub in ['respostas', 'selecoes']);
+      }
+    }
+  }
+}
