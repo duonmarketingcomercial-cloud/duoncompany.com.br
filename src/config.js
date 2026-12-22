@@ -9,4 +9,4 @@ export const firebaseConfig = {
 };
 // E-mails das donas do sistema (veem tudo, inclusive o financeiro).
 // Mantenha igual à lista OWNERS em firestore.rules e storage.rules.
-export const OWNERS = ["__DONA__"];
+export const OWNERS = ["duonmarketing.comercial@gmail.com", "duonmarketingcomercial@gmail.com"];

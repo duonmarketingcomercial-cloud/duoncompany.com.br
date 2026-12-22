@@ -7,7 +7,7 @@ service firebase.storage {
         && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com');
     }
     function equipe() {
-      return verificado() && (request.auth.token.email.lower() in ['__DONA__']
+      return verificado() && (request.auth.token.email.lower() in ['duonmarketing.comercial@gmail.com', 'duonmarketingcomercial@gmail.com']
         || firestore.exists(/databases/(default)/documents/equipe/$(request.auth.token.email.lower())));
     }
     match /arquivos/{todos=**} {
