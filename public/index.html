@@ -290,6 +290,11 @@ a.btn.sm{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;b
 .pcl{max-height:340px;overflow:auto}.ti.tu{background:light-dark(#e6eef7,#14202e)!important;color:#2b6cd4!important}.ti.tr{background:color-mix(in srgb,#5b6b2e 14%,transparent)!important;color:#5b6b2e!important}
 .sair{margin:8px 4px 0;width:calc(100% - 8px);min-height:36px;border-radius:10px;background:transparent;border:1px solid rgb(255 255 255/.16);color:rgb(255 255 255/.75);font-weight:600;font-size:13px;cursor:pointer}.sair:hover{background:rgb(255 255 255/.1);color:#fff}
 label.btn.imp{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer}label.btn.imp .ic{width:16px;height:16px}
+.itt{width:100%;border-collapse:collapse;font-size:14px}.itt th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:8px 6px;white-space:nowrap;border-bottom:1px solid var(--line)}.itt th:first-child{text-align:start}.itt th .ic{width:14px;height:14px;vertical-align:-2px}
+.itt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.itt td:first-child{text-align:start;min-width:180px}.itt td:first-child small{display:block;color:var(--mute);font-size:12px}.itt td .ic{width:15px;height:15px;vertical-align:-3px;color:var(--acc)}
+.itt td.na{color:var(--line)}.itt tr.done td:first-child b{color:var(--ok)}.itt td>small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.iok{width:30px;height:30px;min-height:30px;padding:0;border-radius:9px;border:2px solid var(--line);background:var(--panel);display:inline-grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}.iok:hover{border-color:var(--ok)}
+.iok.on{background:var(--ok);border-color:var(--ok)}.iok.on .ic{color:#fff!important;width:16px;height:16px}
 .drill{margin-bottom:16px;border-color:var(--acc)}
 .who{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .who button.on{background:var(--acc);color:light-dark(#fff,#1a0d10);border-color:var(--acc)}
@@ -1109,6 +1114,7 @@ function vCamp(id){
      <div class="meta"><span class="avs">${respDe(c,e).map(av).join('')}</span>${x.texto||(x.arquivos||[]).length?`<span class="hasc">${ic('file')}${(x.arquivos||[]).length||''}</span>`:''}</div>
      <div class="ctl2"><select data-sk="${e.k}" class="pill" aria-label="Status de ${esc(e.n)}">${opts(SS,x.s||'')}</select><input type="date" data-pk="${e.k}" value="${esc(x.prazo||'')}" aria-label="Prazo de ${esc(e.n)}"></div>
      <button class="sm sb" data-ok="${e.k}">${ic('file')} ${x.texto||(x.arquivos||[]).length?'Abrir conteúdo':'Escrever / anexar'}</button></div>`}).join('')}</div>`}).join('')}</div></section>
+  ${itensH(id,c,ps,cl)}
   <div class="cols cgrid" style="grid-template-columns:minmax(0,1.5fr) minmax(min(320px,100%),1fr);margin-top:16px">
    <div style="display:grid;gap:16px;align-content:start">
     <section class="box"><h2>${h2('film','Peças')}<small><button class="sm" id="vfeed">${ic('grid')} Prévia do feed</button> <button class="sm" id="np">+ Peça</button></small></h2>${ps.length?`<div class="pgal">${ps.map(([pid,p])=>{const t=thumbOf(p.arquivos),r=respPeca(pid,p);return `<button class="pg st-${norm(p.status).replace(/[^a-z]/g,'')}" data-peca="${esc(pid)}"><span class="pgt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic(TIPO_IC(p.tipo))}<span class="pgs">${esc(p.status)}</span>${r?`<span class="pgr ${r.decisao==='aprovado'?'ok':'adj'}">${ic(r.decisao==='aprovado'?'check':'tool')}</span>`:''}</span><span class="pgb"><b>${esc(p.titulo)}</b><small>${ic(TIPO_IC(p.tipo))} ${p.publicacao?esc(fd(p.publicacao))+(p.hora?' · '+esc(p.hora):''):'sem data'}</small></span></button>`}).join('')}</div>`:ill('film','Nenhuma peça ainda','Cadastre os vídeos e cards desta campanha ou crie as peças do contrato.')}</section>
@@ -1128,6 +1134,8 @@ function vCamp(id){
   $('#ec').onclick=()=>editCamp(id);
   if($('#gfalta'))$('#gfalta').onclick=async()=>{const b=$('#gfalta');b.disabled=true;b.textContent='Criando…';const n=await criarPecas(id,c,JSON.parse(b.dataset.q));toast(`${n} peças criadas`)};
   $('#np').onclick=()=>editPeca(null,{campanhaId:id});
+  $$('[data-iok]').forEach(b=>b.onclick=async()=>{b.disabled=true;const[pid,k]=b.dataset.iok.split('|');try{await toggleItem(id,pid,k)}catch(e){toast('Não foi possível salvar');b.disabled=false}});
+  $$('[data-cok]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await toggleCap(id,b.dataset.cok)}catch(e){toast('Não foi possível salvar');b.disabled=false}});
   $('#vfeed').onclick=()=>{filt.c=c.clienteId;contView='feed';location.hash='conteudos'};
   $('#nt').onclick=()=>editTarefa(null,{campanhaId:id,clienteId:c.clienteId});
   $('#ncap').onclick=()=>editCap(null,{clienteId:c.clienteId,campanhaId:id});
@@ -1158,6 +1166,32 @@ function editStep(id,k){
 }
 const TIPO_ENT={videos:'Vídeo / Reels',cards:'Card',stories:'Stories',fotos:'Foto'};
 const NOME_ENT={videos:'Vídeo',cards:'Card',stories:'Stories',fotos:'Foto'};
+/* Itens do contrato: lista única por campanha, com OK separado por etapa */
+const ICOL=[['cap','Captação','camera'],['edicao','Edição','film'],['legenda','Legenda','file'],['aprovado','Aprovação do cliente','check'],['postado','Postagem','send']];
+function okDe(p,k){if(k==='aprovado')return ['Aprovado','Postado'].includes(p.status)?(p.ok&&p.ok.aprovado)||{por:'',em:''}:null;if(k==='postado')return p.status==='Postado'?(p.ok&&p.ok.postado)||{por:'',em:''}:null;return (p.ok||{})[k]||null}
+function itensH(id,c,ps,cl){
+  const e=cl.entregaveis||{},nCap=Number(e.captacoes)||0,capOk=c.capOk||{};
+  const rows=[];for(let i=1;i<=nCap;i++)rows.push({t:'Captação '+i,cap:true,i,ok:capOk[i]||null});
+  ps.forEach(([pid,p])=>rows.push({t:p.titulo,pid,p,tipo:entOf(p.tipo)}));
+  if(!rows.length)return '';
+  let tot=0,fe=0;rows.forEach(r=>{if(r.cap){tot++;if(r.ok)fe++}else ICOL.slice(1).forEach(([k])=>{tot++;if(okDe(r.p,k))fe++})});
+  const pc=tot?Math.round(100*fe/tot):0;
+  const quem=o=>o&&(o.por||o.em)?` title="${esc([o.por,o.em?fd(o.em):''].filter(Boolean).join(' · '))}"`:'';
+  const cel=(on,attr,o)=>`<td><button type="button" class="iok${on?' on':''}" ${attr}${quem(o)} aria-pressed="${on?'true':'false'}">${on?ic('check'):''}</button>${on&&o&&o.por?`<small>${esc(o.por)}</small>`:''}</td>`;
+  return `<section class="box itn" style="margin-top:16px"><h2>${h2('check','Itens do contrato')}<small>${fe} de ${tot} OKs · ${pc}%</small></h2>
+   <div class="bar" style="margin:-4px 0 12px"><i style="width:${pc}%"></i></div>
+   <div class="scroll"><table class="itt"><thead><tr><th>Item</th>${ICOL.map(([,n,i])=>`<th>${ic(i)} ${esc(n)}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map(r=>{if(r.cap)return `<tr class="${r.ok?'done':''}"><td><b>${ic('camera')} ${esc(r.t)}</b></td>${cel(!!r.ok,`data-cok="${r.i}"`,r.ok)}<td class="na" colspan="4">—</td></tr>`;
+     const all=ICOL.slice(1).every(([k])=>okDe(r.p,k));
+     return `<tr class="${all?'done':''}"><td><button type="button" class="lnk" data-peca="${esc(r.pid)}"><b>${ic(r.tipo==='cards'?'image':r.tipo==='videos'?'film':'file')} ${esc(r.t)}</b></button><small>${esc(r.p.status||'')}${r.p.publicacao?' · '+esc(fd(r.p.publicacao)):''}</small></td><td class="na">—</td>${ICOL.slice(1).map(([k])=>{const o=okDe(r.p,k);return cel(!!o,`data-iok="${esc(r.pid)}|${k}"`,o)}).join('')}</tr>`}).join('')}
+   </tbody></table></div>
+   ${nCap||ps.length?'':''}<p class="note">Clique no quadrado para dar OK (ou tirar). Aprovação do cliente e postagem também mudam o status da peça.</p></section>`}
+async function toggleItem(cid,pid,k){const p=pecas[pid];if(!p)return;const on=!okDe(p,k),stamp={por:eu||'',em:today},n={...p,ok:{...(p.ok||{})}};
+  if(on)n.ok[k]=stamp;else delete n.ok[k];
+  if(k==='aprovado'){if(on){if(p.status!=='Postado')n.status='Aprovado'}else n.status=p.status==='Postado'||p.status==='Aprovado'?'Entregue ao cliente':p.status}
+  if(k==='postado'){if(on){n.status='Postado';if(!n.ok.aprovado)n.ok.aprovado=stamp}else n.status='Aprovado'}
+  await savePeca(pid,n)}
+async function toggleCap(cid,i){const c=camps[cid];if(!c)return;const m={...(c.capOk||{})};if(m[i])delete m[i];else m[i]={por:eu||'',em:today};await db.doc('campanhas/'+cid).set({...c,capOk:m})}
 async function criarPecas(cid,c,qtd){
   const seq=[];const rest={...qtd};let more=true;while(more){more=false;for(const k of ['videos','cards','stories','fotos'])if(rest[k]>0){seq.push(k);rest[k]--;more=true}}
   if(!seq.length)return 0;
