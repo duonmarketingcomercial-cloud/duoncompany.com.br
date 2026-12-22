@@ -4,7 +4,8 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload,
-  reauthenticateWithPopup, linkWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+  reauthenticateWithPopup, linkWithPopup, signInWithRedirect, getRedirectResult,
+  reauthenticateWithRedirect, linkWithRedirect } from 'firebase/auth';
 import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { firebaseConfig, OWNERS } from './config.js';
@@ -115,7 +116,11 @@ async function gConnect() {
   } catch (e) {
     if (e && e.code === 'auth/user-mismatch') throw gErr('conta_errada', 'Escolha a mesma conta Google usada para entrar no sistema.');
     if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) throw gErr('approval_required');
-    if (e && e.code === 'auth/popup-blocked') throw gErr('popup_bloqueado');
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+      try { sessionStorage.setItem('duon-gcal-redir', '1'); } catch (x) {}
+      if (u.providerData.some(x => x.providerId === 'google.com')) await reauthenticateWithRedirect(u, p); else await linkWithRedirect(u, p);
+      throw gErr('redirecionando');
+    }
     throw e;
   }
   const c = GoogleAuthProvider.credentialFromResult(r);
@@ -272,7 +277,10 @@ async function entrar(u) {
   entrou = true; if (box) { box.remove(); box = null; }
   resolveReady();
 }
-getRedirectResult(auth).catch(e => { if (box && box.querySelector('#er')) box.querySelector('#er').textContent = em(e); });
+getRedirectResult(auth).then(r => {
+  let veioDaAgenda = false; try { veioDaAgenda = sessionStorage.getItem('duon-gcal-redir') === '1'; sessionStorage.removeItem('duon-gcal-redir'); } catch (e) {}
+  if (r && veioDaAgenda) { const c = GoogleAuthProvider.credentialFromResult(r); if (c && c.accessToken) { gTok = c.accessToken; gExp = Date.now() + 55 * 60 * 1000; try { sessionStorage.setItem('duon-gcal', JSON.stringify({ t: gTok, e: gExp, u: String(r.user.email || '').toLowerCase() })); } catch (e) {} } }
+}).catch(e => { if (box && box.querySelector('#er')) box.querySelector('#er').textContent = em(e); });
 onAuthStateChanged(auth, u => {
   if (!u) { if (!entrou) telaLogin('entrar'); return; }
   const google = u.providerData.some(p => p.providerId === 'google.com');
