@@ -21,4 +21,4 @@ jobs:
       - name: Publicar site e regras
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: npx -y firebase-tools@14 deploy --only hosting,firestore:rules,storage --project duoncompany --non-interactive --force
+        run: npx -y firebase-tools@14 deploy --only hosting,firestore:rules --project duoncompany --non-interactive --force
