@@ -3,7 +3,8 @@
    usando Firebase Auth (login), Firestore (dados) e Storage (arquivos). */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
-  createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload } from 'firebase/auth';
+  createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload,
+  reauthenticateWithPopup, linkWithPopup } from 'firebase/auth';
 import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { firebaseConfig, OWNERS } from './config.js';
@@ -93,6 +94,88 @@ const assetsApi = {
   }
 };
 
+/* ---------- Google Agenda (API do Google Calendar com o login Google da pessoa) ---------- */
+const GCAL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+const TZ = 'America/Sao_Paulo';
+let gTok = null, gExp = 0;
+const gErr = (code, msg) => { const e = new Error(msg || code); e.code = code; return e; };
+function gCached() {
+  if (gTok && Date.now() < gExp - 60000) return gTok;
+  try { const s = JSON.parse(sessionStorage.getItem('duon-gcal') || 'null'); if (s && s.u === S.email && s.e > Date.now() + 60000) { gTok = s.t; gExp = s.e; return gTok; } } catch (e) {}
+  return null;
+}
+async function gConnect() {
+  const p = new GoogleAuthProvider();
+  p.addScope('https://www.googleapis.com/auth/calendar.events');
+  p.setCustomParameters({ login_hint: S.email, prompt: 'consent' });
+  const u = auth.currentUser;
+  let r;
+  try {
+    r = u.providerData.some(x => x.providerId === 'google.com') ? await reauthenticateWithPopup(u, p) : await linkWithPopup(u, p);
+  } catch (e) {
+    if (e && e.code === 'auth/user-mismatch') throw gErr('conta_errada', 'Escolha a mesma conta Google usada para entrar no sistema.');
+    if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) throw gErr('approval_required');
+    if (e && e.code === 'auth/popup-blocked') throw gErr('popup_bloqueado');
+    throw e;
+  }
+  const c = GoogleAuthProvider.credentialFromResult(r);
+  if (!c || !c.accessToken) throw gErr('approval_required');
+  gTok = c.accessToken; gExp = Date.now() + 55 * 60 * 1000;
+  try { sessionStorage.setItem('duon-gcal', JSON.stringify({ t: gTok, e: gExp, u: S.email })); } catch (e) {}
+  refreshWatchers();
+  return true;
+}
+async function gFetch(url, opt = {}) {
+  const t = gCached(); if (!t) throw gErr('approval_required');
+  const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  if (r.status === 401) { gTok = null; gExp = 0; try { sessionStorage.removeItem('duon-gcal'); } catch (e) {} throw gErr('approval_required'); }
+  if (r.status === 404 || r.status === 410) throw gErr('tool_error', 'Evento não encontrado');
+  if (!r.ok) {
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    const reason = (((j.error || {}).errors || [])[0] || {}).reason || ((j.error || {}).status) || '';
+    if (/accessNotConfigured|SERVICE_DISABLED/i.test(reason + JSON.stringify(j))) throw gErr('api_desativada');
+    throw gErr('erro_' + r.status, (j.error && j.error.message) || ('HTTP ' + r.status));
+  }
+  return r.status === 204 ? {} : r.json();
+}
+const comFuso = v => /T\d\d:\d\d(:\d\d)?$/.test(v) ? v + '-03:00' : v;
+function corpo(a) {
+  const b = {};
+  if (a.summary != null) b.summary = a.summary;
+  if (a.description != null) b.description = a.description;
+  if (a.startTime) b.start = a.allDay ? { date: String(a.startTime).slice(0, 10) } : { dateTime: a.startTime, timeZone: TZ };
+  if (a.endTime) b.end = a.allDay ? { date: String(a.endTime).slice(0, 10) } : { dateTime: a.endTime, timeZone: TZ };
+  if (a.allDay) { if (b.start) b.start.dateTime = null; if (b.end) b.end.dateTime = null; }
+  return b;
+}
+const watchers = new Set();
+async function runWatcher(w) {
+  try {
+    const a = w.args, q = new URLSearchParams({ timeMin: comFuso(a.startTime), timeMax: comFuso(a.endTime), singleEvents: 'true', orderBy: 'startTime', maxResults: String(Math.min(a.pageSize || 250, 2500)) });
+    const j = await gFetch(GCAL + '?' + q.toString());
+    w.cb({ type: 'data', result: { payload: { events: j.items || [] }, cache: { storedAt: Date.now() } } });
+  } catch (e) { w.cb({ type: 'error', error: { code: e.code || 'erro', message: e.message } }); }
+}
+function refreshWatchers() { watchers.forEach(runWatcher); }
+setInterval(() => { if (gCached()) refreshWatchers(); }, 5 * 60 * 1000);
+const mcpApi = {
+  connect: gConnect,
+  conectado: () => !!gCached(),
+  watchTool(server, tool, args, cb) {
+    if (tool !== 'list_events') { cb({ type: 'error', error: { code: 'tool_error' } }); return () => {}; }
+    const w = { args, cb }; watchers.add(w); runWatcher(w);
+    return () => watchers.delete(w);
+  },
+  invalidate() { refreshWatchers(); },
+  async callTool(server, tool, a) {
+    if (!gCached()) await gConnect();
+    if (tool === 'create_event') { const j = await gFetch(GCAL, { method: 'POST', body: JSON.stringify(corpo(a)) }); return { payload: j }; }
+    if (tool === 'update_event') { const j = await gFetch(GCAL + '/' + encodeURIComponent(a.eventId), { method: 'PATCH', body: JSON.stringify(corpo(a)) }); return { payload: j }; }
+    if (tool === 'delete_event') { await gFetch(GCAL + '/' + encodeURIComponent(a.eventId) + '?sendUpdates=none', { method: 'DELETE' }); return { payload: {} }; }
+    throw gErr('tool_error');
+  }
+};
+
 window.claude = {
   use: async name => {
     await ready;
@@ -100,6 +183,7 @@ window.claude = {
     if (name === 'db') return dbApi;
     if (name === 'user') return userApi;
     if (name === 'assets') return S.role === 'cliente' ? null : assetsApi;
+    if (name === 'mcp') return S.role === 'cliente' ? null : mcpApi;
     return null; // mcp (agenda), desktop etc. ainda não disponíveis nesta versão
   }
 };

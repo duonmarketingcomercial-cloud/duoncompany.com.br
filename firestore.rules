@@ -66,6 +66,11 @@ service cloud.firestore {
       allow delete: if dona() || (membro() && resource.data.pessoa == meuNome() && resource.data.get('lancado', false) == false);
     }
 
+    // Preferências de cada pessoa (ex.: ligação com o Google Agenda)
+    match /data/users/{u}/{doc} {
+      allow read, write: if verificado() && u == email();
+    }
+
     // Portal do cliente: a equipe mantém; o cliente lê só o próprio e responde aprovações/seleções
     match /portal/{cliente} {
       allow read: if equipe() || (verificado() && cliente == email());

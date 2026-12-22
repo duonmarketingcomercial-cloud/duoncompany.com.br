@@ -1357,7 +1357,7 @@ const GS='Google Calendar';
 let mcp=null,gEv=[],gSt='',gAt=0,gUn=null,gKey='',gShow=true,gOpt={p:true,s:true,e:true,minhas:true},gBusy=false,gMsg='';
 const nextDay=d=>{const x=pd(d);return ymd(new Date(x.getFullYear(),x.getMonth(),x.getDate()+1))};
 const gPay=r=>{let p=r&&r.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch(e){}return p||{}};
-const gFix={needs_reauth:'Reconecte o Google Agenda em claude.ai → Configurações → Conectores.',server_not_connected:'O Google Agenda não está conectado na sua conta. Conecte em claude.ai → Configurações → Conectores.',not_in_manifest:'Você não permitiu o Google Agenda nesta página.',approval_required:'O Google Agenda precisa da sua aprovação. Clique em “Enviar para o Google Agenda” para autorizar.',selection_required:'Escolha qual conta do Google Agenda usar no aviso do claude.ai.',blocked_by_policy:'O Google Agenda não está disponível para esta página.',server_unavailable:'O Google Agenda não respondeu agora. Tente de novo em instantes.'};
+const gFix={api_desativada:'A API do Google Agenda ainda não foi ativada no projeto (Google Cloud → APIs → Google Calendar API → Ativar).',conta_errada:'Escolha a mesma conta Google que você usa para entrar no sistema.',popup_bloqueado:'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.',needs_reauth:'Reconecte o Google Agenda em claude.ai → Configurações → Conectores.',server_not_connected:'O Google Agenda não está conectado na sua conta. Conecte em claude.ai → Configurações → Conectores.',not_in_manifest:'Você não permitiu o Google Agenda nesta página.',approval_required:window.DUON_FB?'Clique em “Conectar Google Agenda” para ver e enviar eventos.':'O Google Agenda precisa da sua aprovação. Clique em “Enviar para o Google Agenda” para autorizar.',selection_required:'Escolha qual conta do Google Agenda usar no aviso do claude.ai.',blocked_by_policy:'O Google Agenda não está disponível para esta página.',server_unavailable:'O Google Agenda não respondeu agora. Tente de novo em instantes.'};
 function gWatch(){
   if(!mcp||!gShow){if(gUn){gUn();gUn=null;gKey=''}return}
   const y=calM.getFullYear(),m=calM.getMonth(),key=y+'-'+m;if(gKey===key)return;
@@ -1410,11 +1410,11 @@ function vCal(){
   gWatch();
   const ev=evUni();
   if(mcp&&gShow)gEv.forEach((g,i)=>ev.push({d:g.d,t:g.t,h:g.h,ref:'g:'+i,g:1,k:'Google Agenda',link:g.link}));
-  const gst=!mcp?'O Google Agenda só funciona com a página aberta no Claude.':gSt==='ok'?`Sua Google Agenda aparece em azul · atualizada às ${new Date(gAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:gSt==='loading'?'Carregando sua Google Agenda…':gSt?(gFix[gSt]||'Não foi possível ler a Google Agenda ('+gSt+').'):'';
+  const gst=!mcp?(window.DUON_FB?'Google Agenda indisponível para esta conta.':'O Google Agenda só funciona com a página aberta no Claude.'):gSt==='ok'?`Sua Google Agenda aparece em azul · atualizada às ${new Date(gAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:gSt==='loading'?'Carregando sua Google Agenda…':gSt?(gFix[gSt]||'Não foi possível ler a Google Agenda ('+gSt+').'):'';
   $('#main').innerHTML=head('Calendário DUON','Company e Studio na mesma agenda, com a mesma equipe: postagens, prazos das etapas, ensaios e a sua Google Agenda.')+
   `<section class="box gbox"><h2>Google Agenda</h2>
    <div class="who"><label class="chk"><input type="checkbox" id="gshow"${gShow?' checked':''}> Mostrar meus eventos do Google aqui</label></div>
-   <p class="note">${esc(gst)}</p>
+   <p class="note">${esc(gst)}</p>${mcp&&mcp.connect&&!mcp.conectado()?`<p><button class="pri" id="gcon">${ic('cal')} Conectar Google Agenda</button></p>`:''}
    <div class="who"><b style="font-size:14px">Enviar para o meu Google Agenda:</b>
     <label class="chk"><input type="checkbox" id="gop"${gOpt.p?' checked':''}> Postagens</label>
     <label class="chk"><input type="checkbox" id="gos"${gOpt.s?' checked':''}> Prazos das etapas</label>
@@ -1427,7 +1427,8 @@ function vCal(){
   $('#fc').onchange=e=>{filt.c=e.target.value;$('#fc').blur();render()};bindCF();
   $('#gshow').onchange=e=>{gShow=e.target.checked;e.target.blur();if(!gShow)gEv=[];gKey='';render()};
   $('#gop').onchange=e=>{gOpt.p=e.target.checked;e.target.blur()};$('#gos').onchange=e=>{gOpt.s=e.target.checked;e.target.blur()};$('#goe').onchange=e=>{gOpt.e=e.target.checked;e.target.blur()};$('#gom').onchange=e=>{gOpt.minhas=!!e.target.value;e.target.blur()};
-  $('#gsync').onclick=gSync;
+  $('#gsync').onclick=async()=>{if(mcp&&mcp.connect&&!mcp.conectado()){try{await mcp.connect()}catch(e){gMsg=gFix[e&&e.code]||'Não foi possível conectar.';render();return}}gSync()};
+  if($('#gcon'))$('#gcon').onclick=async()=>{try{await mcp.connect();gMsg='';gKey='';render()}catch(e){gSt=(e&&e.code)||'erro';render()}};
   bindCal(render,openRef);
 }
 
