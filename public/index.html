@@ -295,6 +295,7 @@ label.btn.imp{display:inline-flex;align-items:center;gap:8px;min-height:40px;pad
 .itt td.na{color:var(--line)}.itt tr.done td:first-child b{color:var(--ok)}.itt td>small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 .iok{width:30px;height:30px;min-height:30px;padding:0;border-radius:9px;border:2px solid var(--line);background:var(--panel);display:inline-grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}.iok:hover{border-color:var(--ok)}
 .iok.on{background:var(--ok);border-color:var(--ok)}.iok.on .ic{color:#fff!important;width:16px;height:16px}
+.impb{border:2px dashed color-mix(in srgb,var(--acc) 45%,var(--line));margin-bottom:18px}.impb p{margin:0 0 12px}.imp.pri{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
 .drill{margin-bottom:16px;border-color:var(--acc)}
 .who{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .who button.on{background:var(--acc);color:light-dark(#fff,#1a0d10);border-color:var(--acc)}
@@ -770,6 +771,12 @@ async function setEu(n){if(!n)return;if(window.DUON_FB&&!dono){const lk=travado(
   render()}
 const LINK=window.DUON_FB?location.origin:'https://claude.ai/artifact/4EzKq7AGkYrRxJjwPfY5Vu';
 const msgAcessoFB=n=>`Oi${n?', '+n:''}! 👋 A partir de agora as demandas da DUON Company e do DUON Studio ficam no nosso sistema.\n\n*1. Abra o link*\n${LINK}\n\n*2. Entre*\nClique em *Entrar com Google* se o seu e-mail for do Google. Se não for, clique em *Primeiro acesso · Criar senha* e crie uma senha com o e-mail que eu cadastrei.\n\n*3. Confirme o e-mail* (só se criou senha)\nVai chegar um e-mail de confirmação. Clique no link e volte ao sistema.\n\n*4. Pronto!* Na página inicial aparece *Minhas demandas* com tudo o que é seu. Terminou? Clique em *Concluir* ✅\n\nQualquer dúvida, me chama!`;
+async function importarDados(f,out){if(!f||!out)return;let d;try{d=JSON.parse(await f.text())}catch(e){out.textContent='Arquivo inválido.';return}
+  if(!d||d.formato!=='duon-backup-1'||!d.colecoes){out.textContent='Este não é o arquivo de dados da DUON.';return}
+  const all=[];for(const[c,docs]of Object.entries(d.colecoes))for(const[id,v]of Object.entries(docs))all.push([c+'/'+id,v]);
+  let n=0;out.textContent=`Importando 0 de ${all.length}…`;
+  for(const[p,v]of all){try{await db.doc(p).set(v);n++}catch(e){console.warn(p,e)}out.textContent=`Importando ${n} de ${all.length}…`}
+  out.textContent=`${n} de ${all.length} registros importados.`;toast('Dados importados')}
 function openConviteFB(){
   const CV=cfgDb.convites||{};const eqx=EQ.filter(p=>p!=='Natasha');
   $('#modal').innerHTML=`<div class="drawer" id="dw"><div class="dmv cvd">
@@ -791,12 +798,7 @@ function openConviteFB(){
     catch(er){b.disabled=false;$('#ferr').textContent='Não foi possível liberar ('+esc(er&&er.code||'erro')+').'}});
   $$('[data-cvrm]').forEach(b=>b.onclick=async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar remoção';return}const p=b.dataset.cvrm,e=((cfgDb.convites||{})[p]||{}).email;
     try{if(e)await db.doc('equipe/'+e).delete();await saveCv(p,{liberado:false});toast('Acesso de '+p+' removido');openConviteFB()}catch(er){$('#ferr').textContent='Não foi possível remover.'}});
-  if($('#impf'))$('#impf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){$('#impn').textContent='Arquivo inválido.';return}
-    if(!d||d.formato!=='duon-backup-1'||!d.colecoes){$('#impn').textContent='Este não é o arquivo de dados da DUON.';return}
-    const all=[];for(const[c,docs]of Object.entries(d.colecoes))for(const[id,v]of Object.entries(docs))all.push([c+'/'+id,v]);
-    let n=0;$('#impn').textContent=`Importando 0 de ${all.length}…`;
-    for(const[p,v]of all){try{await db.doc(p).set(v);n++}catch(e){console.warn(p,e)}if(n%5===0)$('#impn').textContent=`Importando ${n} de ${all.length}…`}
-    $('#impn').textContent=`${n} de ${all.length} registros importados.`;toast('Dados importados')};
+  if($('#impf'))$('#impf').onchange=ev=>importarDados(ev.target.files[0],$('#impn'));
 }
 const LINK0='';
 const copiar=(t,b,ok)=>{const done=()=>{if(b){const o=b.innerHTML;b.innerHTML=ic('check')+' '+(ok||'Copiado');setTimeout(()=>{if(b.isConnected)b.innerHTML=o},1800)}};
@@ -986,6 +988,7 @@ function vInicio(){
    ${eu?`<div class="hring ring" style="--p:${pct}"><b><span class="hp">${pct}%</span><small>do dia</small></b></div>`:''}</header>
   <div class="qa">${[...(dono?[['qi','users','Convidar equipe']]:[]),...(temUber()?[['qu','send','+ Uber'],['qr','file','+ Despesa']]:[]),['qd','check','Nova demanda'],['qc','layers','Nova campanha'],['qs','camera','Novo ensaio'],['ql','trend','Nova oportunidade'],...(podeFin()?[['qf','dollar','Novo lançamento']]:[]),['qk','search','Buscar']].map(([i,c,t])=>`<button class="qab" id="${i}">${ic(c)}<span>${t}</span></button>`).join('')}</div>
   <div class="hgrid">
+  ${window.DUON_FB&&dono&&ok.c&&!Object.keys(clientes).length?`<section class="box impb"><h2>${h2('download','Traga os dados do sistema antigo')}</h2><p>O banco de dados ainda está vazio. Escolha o arquivo <b>duon-dados-2026-12-22.json</b> que o Claude enviou no chat para trazer clientes, campanhas, financeiro, salários e Ubers.</p><label class="sm btn imp pri">${ic('download')} Escolher arquivo de dados<input type="file" id="impf2" accept=".json,application/json" hidden></label><p class="note" id="impn2"></p></section>`:''}
   ${dono?pagarEquipeH():''}
   ${temUber()?meusUbersH():''}
   <section class="box mt" id="md"><h2>${h2('check','Minhas demandas')}<small>${eu?`<span class="seg sm2">${[['agora','Agora'],['tudo','Tudo que é meu']].map(([k,t])=>`<button class="${mtMode===k?'on':''}" data-mt="${k}">${t}</button>`).join('')}</span> <button class="sm pri" id="nmd">+ Demanda</button>`:''}</small></h2>
@@ -1005,6 +1008,7 @@ function vInicio(){
   ${res.length?`<section class="box"><h2>Respostas dos clientes<small>últimos 7 dias</small></h2>${res.map(([id,p,r])=>`<div class="task"><div><b>${esc(p.titulo)}</b></div><div class="meta"><span>${esc(nomeCli(p.clienteId))}</span><span class="tag ${r.decisao==='aprovado'?'ok':'adj'}">${r.decisao==='aprovado'?'Aprovou':'Pediu ajuste'}</span>${r.comentario?`<span>“${esc(r.comentario)}”</span>`:''}</div><button class="sm" data-peca="${esc(id)}">Ver</button></div>`).join('')}</section>`:''}</div>`;
   bindCommon();
   $('#nc').onclick=()=>editCamp(null);
+  if($('#impf2'))$('#impf2').onchange=ev=>importarDados(ev.target.files[0],$('#impn2'));
   $('#qd').onclick=()=>editTarefa(null,{tipo:'Interna',responsavel:eu||'Thaís',prazo:addD(today,1)});$('#qc').onclick=()=>editCamp(null);$('#qs').onclick=()=>editStudio(null);$('#ql').onclick=()=>editLead(null);if($('#qf'))$('#qf').onclick=()=>editFin(null,{tipo:'Receita'});$('#qk').onclick=openSearch;if($('#qi'))$('#qi').onclick=openConvite;if($('#qu'))$('#qu').onclick=()=>editUber(null,{pessoa:eu});if($('#qr'))$('#qr').onclick=()=>editReemb(null);if($('#nu2'))$('#nu2').onclick=()=>editUber(null,{pessoa:eu});if($('#nr2'))$('#nr2').onclick=()=>editReemb(null);$$('[data-mr]').forEach(b=>b.onclick=()=>editReemb(b.dataset.mr));$$('[data-mu]').forEach(b=>b.onclick=()=>editUber(b.dataset.mu));
   $$('.hc[href="#md"]').forEach(x=>x.onclick=e=>{e.preventDefault();$('#md').scrollIntoView({behavior:'smooth',block:'start'})});
   bindCal(render,openRef);

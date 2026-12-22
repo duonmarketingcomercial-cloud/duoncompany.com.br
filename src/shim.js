@@ -4,7 +4,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload,
-  reauthenticateWithPopup, linkWithPopup } from 'firebase/auth';
+  reauthenticateWithPopup, linkWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { firebaseConfig, OWNERS } from './config.js';
@@ -226,8 +226,16 @@ function telaLogin(modo, aviso) {
    <form id="fm" style="display:grid;gap:12px"><label>E-mail<input id="ue" type="email" autocomplete="email" required></label>
    <label>${cad ? 'Crie uma senha (mínimo 6 caracteres)' : 'Senha'}<input id="up" type="password" autocomplete="${cad ? 'new-password' : 'current-password'}" required minlength="6"></label>
    <p class="er" id="er" role="alert"></p>${aviso ? `<p class="ok">${aviso}</p>` : ''}<button class="p" id="go">${cad ? 'Criar acesso' : 'Entrar'}</button></form>
+   <p style="font-size:12.5px">Se a janela do Google não abrir, permita pop-ups para este site ou entre com e-mail e senha.</p>
    <div class="row"><button type="button" class="lk" id="sw">${cad ? 'Já tenho senha · Entrar' : 'Primeiro acesso · Criar senha'}</button>${cad ? '' : '<button type="button" class="lk" id="fg">Esqueci a senha</button>'}</div>`);
-  $('#gg').onclick = async () => { $('#er').textContent = ''; try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('#er').textContent = em(e); } };
+  $('#gg').onclick = async () => { $('#er').textContent = '';
+    const pv = new GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
+    try { await signInWithPopup(auth, pv); }
+    catch (e) {
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/web-storage-unsupported')) {
+        $('#er').textContent = 'Abrindo o Google nesta mesma aba…'; try { await signInWithRedirect(auth, pv); } catch (x) { $('#er').textContent = em(x); }
+      } else $('#er').textContent = em(e);
+    } };
   $('#sw').onclick = () => telaLogin(cad ? 'entrar' : 'cadastro');
   if ($('#fg')) $('#fg').onclick = async () => { const e = $('#ue').value.trim(); if (!e) { $('#er').textContent = 'Digite seu e-mail acima e clique de novo em “Esqueci a senha”.'; $('#ue').focus(); return; }
     try { await sendPasswordResetEmail(auth, e); telaLogin('entrar', 'Enviamos um link para criar uma nova senha em ' + e + '. Confira também o spam.'); } catch (x) { $('#er').textContent = em(x); } };
@@ -264,6 +272,7 @@ async function entrar(u) {
   entrou = true; if (box) { box.remove(); box = null; }
   resolveReady();
 }
+getRedirectResult(auth).catch(e => { if (box && box.querySelector('#er')) box.querySelector('#er').textContent = em(e); });
 onAuthStateChanged(auth, u => {
   if (!u) { if (!entrou) telaLogin('entrar'); return; }
   const google = u.providerData.some(p => p.providerId === 'google.com');
