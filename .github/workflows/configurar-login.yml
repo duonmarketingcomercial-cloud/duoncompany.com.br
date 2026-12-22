@@ -1,0 +1,24 @@
+name: Configurar login
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/configurar-login.mjs', '.github/workflows/configurar-login.yml']
+  workflow_dispatch: {}
+jobs:
+  configurar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Credencial
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Autorizar domínios
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          npm i --no-save google-auth-library@9 >/dev/null 2>&1
+          node scripts/configurar-login.mjs
