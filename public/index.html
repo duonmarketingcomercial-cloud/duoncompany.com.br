@@ -236,6 +236,13 @@ button.gr:hover{background:var(--bg)}
 .pdfrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);margin-top:12px}.pdfrow .ki{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accs);color:var(--acc)}.pdfrow small{display:block;color:var(--mute);font-size:12.5px}.pdfrow a{color:var(--acc);font-weight:600}
 label.lk{cursor:pointer}
 .camp-lib .libg{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
+.camp-lib .libc{align-content:start}
+.capn{font-weight:600;color:var(--mute)}.capn.ok{color:var(--ok)}
+.libk{position:absolute;left:10px;top:10px;background:rgb(0 0 0/.55);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.lib.vazia{border-style:dashed;box-shadow:none;background:transparent}
+.lib.vazia .libt{background:var(--accs);color:var(--acc)}.lib.vazia .libt>.ic{opacity:.55}
+.lib.vazia .libk{background:var(--panel);color:var(--acc)}
+.libp{justify-self:start;margin-top:8px;padding:6px 14px;border-radius:10px;background:var(--red);color:#fff;font:600 13px var(--sans)}
 .entg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}.entr{display:grid;justify-items:center;gap:6px;text-align:center}.entr .ring{width:64px;height:64px}.entr .ring b{width:50px;height:50px;font-size:13px!important}.entr small{font-size:12px;color:var(--mute);font-weight:600}
 @media(max-width:700px){.gantt{--gl:150px}.gantt .gr{grid-template-columns:var(--gl) 520px}.hring{width:100%}}
 @media(max-width:860px){.cgrid{grid-template-columns:1fr!important}}
@@ -1201,11 +1208,23 @@ function gantt(id,c,ps){
   return `<div class="gantt"><div class="gr ghead"><span class="gl"></span><span class="gt">${ticks.map(t=>`<span style="left:${P(t)}%">${esc(fd(t))}</span>`).join('')}</span></div>${rows}${posts}${hoje}</div>
    <div class="legend" style="margin-top:10px"><span><i class="po"></i>Concluída</span><span><i style="background:#C80B0A"></i>Em andamento</span><span><i class="st"></i>Pendente</span><span><i style="background:var(--warn)"></i>Atrasada</span>${pub.length?'<span><i style="background:#2f8a5b"></i>Postagem</span>':''}</div>`;
 }
+/* Captações do contrato: cada campanha já nasce com os espaços (Captação 1, 2…) só para preencher. Nada é gravado até alguém preencher. */
+function capSlots(id,c,cp){
+  const n=c.processo==='trafego'?0:Number(((clientes[c.clienteId]||{}).entregaveis||{}).captacoes)||0,slots=Array(n).fill(null),resto=[];
+  const L=cp.slice().sort((a,b)=>String(a[1].data||'9').localeCompare(String(b[1].data||'9'))||(a[1].criadoEm||0)-(b[1].criadoEm||0));
+  for(const x of L){const q=Number(x[1].cota);if(x[1].campanhaId===id&&q>=1&&q<=n&&!slots[q-1])slots[q-1]=x;else resto.push(x)}
+  const extras=[];for(const x of resto){const v=x[1].campanhaId===id&&!x[1].extra&&!Number(x[1].cota)?slots.indexOf(null):-1;if(v>=0)slots[v]=x;else extras.push(x)}
+  return {n,slots,extras,ok:slots.filter(Boolean).length}}
+function capCard(c,d,i,n){
+  if(!d){const tm=(c.capTemas||[])[i-1]||'';return `<article class="lib vazia"><button class="libc" data-capn="${i}"><div class="libt">${ic('camera')}<span class="libk">Captação ${i}</span></div><div class="libb"><b>${esc(tm||'A preencher')}</b><small>Data, local e materiais</small><span class="libp">Preencher</span></div></button></article>`}
+  const[xid,x]=d,t=thumbOf(x.arquivos),feita=i&&(c.capOk||{})[i];
+  return `<article class="lib"><button class="libc" data-cap="${esc(xid)}"${i?` data-cota="${i}"`:''}><div class="libt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic('camera')}${i||n?`<span class="libk">${i?'Captação '+i:'Extra'}${feita?' · feita':''}</span>`:''}<span class="libn">${ic('image')} ${(x.arquivos||[]).length}</span></div><div class="libb"><b>${esc(x.titulo)}</b><small>${ic('cal')} ${esc(x.data?fd(x.data):'Sem data')}${x.local?' · '+esc(x.local):''}</small></div></button></article>`}
 function vCamp(id){
   const c=camps[id],cur=atual(c),L=EP(c),n=prog(c),pc=Math.round(100*n/L.length);
   const ps=Object.entries(pecas).filter(([,p])=>p.campanhaId===id).sort((a,b)=>String(a[1].publicacao||'9').localeCompare(String(b[1].publicacao||'9')));
   const ts=Object.entries(tarefas).filter(([,t])=>t.campanhaId===id);const tsA=ts.filter(([,t])=>t.status!=='Concluída');
   const cp=Object.entries(caps).filter(([,x])=>x.campanhaId===id||(!x.campanhaId&&x.clienteId===c.clienteId&&c.inicio&&c.fim&&x.data>=c.inicio&&x.data<=c.fim));
+  const cs=capSlots(id,c,cp);
   const ent=ST(c,{k:'entrega'}),aprov=ps.filter(([,p])=>['Aprovado','Postado'].includes(p.status)).length,cl=clientes[c.clienteId]||{};
   const dEnt=ent.prazo?dd(today,ent.prazo):null;
   $('#main').innerHTML=`<header class="hero hk camp"><div><a href="#campanhas" id="back" class="backl">← Campanhas</a>
@@ -1234,8 +1253,8 @@ function vCamp(id){
   <div class="cols cgrid" style="grid-template-columns:minmax(0,1.5fr) minmax(min(320px,100%),1fr);margin-top:16px">
    <div style="display:grid;gap:16px;align-content:start">
     <section class="box"><h2>${h2('film','Peças')}<small><button class="sm" id="vfeed">${ic('grid')} Prévia do feed</button> <button class="sm" id="np">+ Peça</button></small></h2>${ps.length?`<div class="pgal">${ps.map(([pid,p])=>{const t=thumbOf(p.arquivos),r=respPeca(pid,p);return `<button class="pg st-${norm(p.status).replace(/[^a-z]/g,'')}" data-peca="${esc(pid)}"><span class="pgt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic(TIPO_IC(p.tipo))}<span class="pgs">${esc(p.status)}</span>${r?`<span class="pgr ${r.decisao==='aprovado'?'ok':'adj'}">${ic(r.decisao==='aprovado'?'check':'tool')}</span>`:''}</span><span class="pgb"><b>${esc(p.titulo)}</b><small>${ic(TIPO_IC(p.tipo))} ${p.publicacao?esc(fd(p.publicacao))+(p.hora?' · '+esc(p.hora):''):'sem data'}</small></span></button>`}).join('')}</div>`:ill('film','Nenhuma peça ainda','Cadastre os vídeos e cards desta campanha ou crie as peças do contrato.')}</section>
-    <section class="box camp-lib"><h2>${h2('camera','Captações e materiais')}<small><button class="sm" id="ncap">+ Captação</button></small></h2>
-     ${cp.length?`<div class="libg">${cp.map(([xid,x])=>{const t=thumbOf(x.arquivos);return `<article class="lib"><button class="libc" data-cap="${esc(xid)}"><div class="libt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic('camera')}<span class="libn">${ic('image')} ${(x.arquivos||[]).length}</span></div><div class="libb"><b>${esc(x.titulo)}</b><small>${ic('cal')} ${esc(x.data?fd(x.data):'Sem data')}${x.local?' · '+esc(x.local):''}</small></div></button></article>`}).join('')}</div>`:'<p class="note">Nenhuma captação registrada para esta campanha.</p>'}
+    <section class="box camp-lib"><h2>${h2('camera','Captações e materiais')}<small>${cs.n?`<span class="capn${cs.ok===cs.n?' ok':''}">${cs.ok} de ${cs.n} preenchida${cs.n>1?'s':''}</span> `:''}<button class="sm" id="ncap">${cs.n?'+ Extra':'+ Captação'}</button></small></h2>
+     ${cs.n||cs.extras.length?`<div class="libg">${cs.slots.map((x,i)=>capCard(c,x,i+1)).join('')}${cs.extras.map(x=>capCard(c,x,0,cs.n)).join('')}</div>`:'<p class="note">Este cliente não tem captações no contrato. Para os espaços aparecerem prontos, informe a quantidade em Clientes → Editar → Captações.</p>'}
      <div class="pdfrow"><span class="ki">${ic('file')}</span><div><b>PDF geral</b><small>${c.pdf&&furl(c.pdf)?`<a href="${esc(furl(c.pdf))}" target="_blank" rel="noopener">${esc(c.pdf.nome)}</a>`:'Ainda não enviado · o cliente baixa no portal'}</small></div>${assets?`<label class="lk">${ic('download')} ${c.pdf?'Trocar':'Enviar'}<input type="file" id="pdfup" accept="application/pdf" hidden></label>`:''}</div><p class="note" id="pdfst"></p></section>
    </div>
    <div style="display:grid;gap:16px;align-content:start">
@@ -1257,8 +1276,9 @@ function vCamp(id){
   $$('[data-cok]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await toggleCap(id,b.dataset.cok);setTimeout(()=>fecharEtapas(id).catch(()=>{}),400)}catch(e){toast('Não foi possível salvar');b.disabled=false}});
   $('#vfeed').onclick=()=>{filt.c=c.clienteId;contView='feed';location.hash='conteudos'};
   $('#nt').onclick=()=>editTarefa(null,{campanhaId:id,clienteId:c.clienteId});
-  $('#ncap').onclick=()=>editCap(null,{clienteId:c.clienteId,campanhaId:id});
-  $$('[data-cap]').forEach(b=>b.onclick=()=>editCap(b.dataset.cap));
+  $('#ncap').onclick=()=>editCap(null,{clienteId:c.clienteId,campanhaId:id,...(cs.n?{extra:true}:{})});
+  $$('[data-capn]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.capn);editCap(null,{clienteId:c.clienteId,campanhaId:id,cota:i,titulo:(c.capTemas||[])[i-1]||'Captação '+i,data:cs.n===1?ST(c,{k:'captacao'}).prazo||'':''})});
+  $$('[data-cap]').forEach(b=>b.onclick=()=>editCap(b.dataset.cap,b.dataset.cota?{cota:Number(b.dataset.cota)}:null));
   $$('[data-sk]').forEach(s=>s.onchange=()=>{s.blur();if(!podeOk(camps[id],s.dataset.sk)){toast('Só o responsável por esta etapa ou a Natasha podem mudar o status');render();return}patchStep(id,s.dataset.sk,{s:s.value})});
   $$('[data-pk]').forEach(s=>s.onchange=()=>{patchStep(id,s.dataset.pk,{prazo:s.value})});
   $$('[data-ok]').forEach(b=>b.onclick=()=>editStep(id,b.dataset.ok));
@@ -1295,13 +1315,13 @@ function matH(cid,compact){const c=camps[cid];if(!c)return '';const cl=clientes[
   const ps=Object.entries(pecas).filter(([,p])=>p.campanhaId===cid).sort((a,b)=>String(a[1].titulo).localeCompare(String(b[1].titulo),'pt',{numeric:true}));
   const ci=cicloDe(cl,c),pil=(k.pilares||[]),pm=ci&&pil.length?pil[Math.min(ci.m,pil.length)-1]:'';
   const nCap=Number(e.captacoes)||0,capOk=c.capOk||{},capT=c.capTemas||[];
-  const rows=[];if(nCap)rows.push(['Captações',nCap,Object.keys(capOk).length]);
+  const rows=[];
   ckItens(c,ps,cl).filter(g=>g.i!=='bulb').forEach(g=>rows.push([g.n,g.it.length,g.it.filter(x=>ckOk(x,ck)).length]));
-  if(!rows.length&&!k.objetivo&&!(k.servicos||[]).length)return compact?'':`<section class="box mat"><h2>${h2('briefcase','Material contratual geral')}<small>etapa 1</small></h2><p class="note">Cadastre o contrato em Clientes → Editar (entregáveis, objetivo, pilares e serviços). Ele aparece aqui em todas as campanhas deste cliente.</p></section>`;
+  if(!rows.length&&!nCap&&!k.objetivo&&!(k.servicos||[]).length)return compact?'':`<section class="box mat"><h2>${h2('briefcase','Material contratual geral')}<small>etapa 1</small></h2><p class="note">Cadastre o contrato em Clientes → Editar (entregáveis, objetivo, pilares e serviços). Ele aparece aqui em todas as campanhas deste cliente.</p></section>`;
   const tab=rows.length?`<div class="scroll"><table class="mtt"><thead><tr><th>Entrega</th><th>Contratado</th><th>Realizado</th><th>Saldo</th></tr></thead><tbody>${rows.map(([n,q,d])=>`<tr class="${d>=q?'done':''}"><td><b>${esc(n)}</b></td><td>${q}</td><td>${d||'—'}</td><td>${Math.max(0,q-d)}</td></tr>`).join('')}</tbody></table></div>`:'';
   const pautas=[['Captações','camera',capT.map((t,i)=>[`Captação ${i+1}`,t]).filter(x=>x[1])],...CKT.map(([key,n,i])=>[n,i,ps.filter(([,p])=>entOf(p.tipo)===key).map(([,p])=>[p.titulo,p.tema||''])])].filter(g=>g[2].length);
   const pauH=pautas.length?`<div class="mpg">${pautas.map(([n,i,l])=>`<div class="mpc"><h4>${ic(i)} ${esc(n)} <em>${l.length}</em></h4><ol>${l.map(([t,tm])=>`<li><b>${esc(t)}</b>${tm?` · ${esc(tm)}`:''}</li>`).join('')}</ol></div>`).join('')}</div>`:'';
-  const head=`<div class="mth">${ci?`<span class="tag">${ci.de?`Mês ${ci.m} de ${ci.de}`:`Mês ${ci.m} do contrato`}</span>`:''}${k.canais?`<span class="tag">${esc(k.canais)}</span>`:''}${k.captacao?`<span class="tag">${ic('camera')} ${esc(k.captacao)}</span>`:''}</div>`;
+  const head=`<div class="mth">${ci?`<span class="tag">${ci.de?`Mês ${ci.m} de ${ci.de}`:`Mês ${ci.m} do contrato`}</span>`:''}${k.canais?`<span class="tag">${esc(k.canais)}</span>`:''}${k.captacao?`<span class="tag">${ic('camera')} ${esc(k.captacao)}</span>`:''}${nCap?`<span class="tag">${ic('camera')} ${Math.min(nCap,Object.keys(capOk).length)} de ${nCap} ${nCap>1?'captações realizadas':'captação realizada'}</span>`:''}</div>`;
   const txt=`${k.objetivo?`<p class="mobj"><b>Objetivo:</b> ${esc(k.objetivo)}</p>`:''}${pm?`<p class="mpil"><b>Pilar deste mês:</b> ${esc(pm)}</p>`:''}`;
   if(compact)return `<div class="dtx mat"><h3>Material contratual geral</h3>${head}${txt}${tab}${pauH}</div>`;
   return `<section class="box mat"><h2>${h2('briefcase','Material contratual geral')}<small>etapa 1 · pesquisa de campanha</small></h2>${head}${txt}
@@ -1768,10 +1788,11 @@ function contGrid(pc,team){
    return `<${team?'button':'a'} class="fcard"${team?` data-peca="${esc(id)}"`:` href="${esc(u)}" target="_blank" rel="noopener"`}>${isImg(f)&&u?`<img src="${esc(u)}" alt="">`:v&&u?`<span class="ph vid">${ic('play')}</span>`:`<span class="ph">${ic('file')}</span>`}<div><b>${esc(p.titulo)}</b>${esc(p.tipo)}${p.arquivos.length>1?` · ${p.arquivos.length} arquivos`:''}</div></${team?'button':'a'}>`}).join('')}</div>`).join('');
 }
 function editCap(id,pre){
-  const c=id?structuredClone(caps[id]):{visivel:true,arquivos:[],links:[],data:today,...pre};let arq=[...(c.arquivos||[])];
-  $('#modal').innerHTML=`<div class="drawer" id="dw"><form id="fm"><h2>${id?esc(c.titulo):'Nova captação'}</h2>
-  <div class="row2"><label>Cliente<select name="clienteId" required>${Object.entries(clientes).map(([k,x])=>`<option value="${esc(k)}"${c.clienteId===k?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
-  <label>Campanha<select name="campanhaId"><option value="">—</option>${Object.entries(camps).filter(([,k])=>!c.clienteId||k.clienteId===c.clienteId).map(([k,x])=>`<option value="${esc(k)}"${c.campanhaId===k?' selected':''}>${esc(x.titulo)}</option>`).join('')}</select></label>
+  const c=id?{...structuredClone(caps[id]),...(pre&&pre.cota?{cota:pre.cota}:{})}:{visivel:true,arquivos:[],links:[],data:today,...pre};let arq=[...(c.arquivos||[])];
+  $('#modal').innerHTML=`<div class="drawer" id="dw"><form id="fm"><h2>${c.cota?`Captação ${c.cota}`:id?esc(c.titulo):c.extra?'Captação extra':'Nova captação'}</h2>
+  ${c.cota?`<p class="note">${esc(nomeCli(c.clienteId))} · ${esc((camps[c.campanhaId]||{}).titulo||'')} · captação do contrato</p><input type="hidden" name="clienteId" value="${esc(c.clienteId||'')}"><input type="hidden" name="campanhaId" value="${esc(c.campanhaId||'')}">`:''}
+  <div class="row2">${c.cota?'':`<label>Cliente<select name="clienteId" required>${Object.entries(clientes).map(([k,x])=>`<option value="${esc(k)}"${c.clienteId===k?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+  <label>Campanha<select name="campanhaId"><option value="">—</option>${Object.entries(camps).filter(([,k])=>!c.clienteId||k.clienteId===c.clienteId).map(([k,x])=>`<option value="${esc(k)}"${c.campanhaId===k?' selected':''}>${esc(x.titulo)}</option>`).join('')}</select></label>`}
   <label>Título<input name="titulo" required value="${esc(c.titulo||'')}" placeholder="Ex.: Captação loja centro"></label><label>Data<input type="date" name="data" value="${esc(c.data||'')}"></label></div>
   <label>Local<input name="local" value="${esc(c.local||'')}" placeholder="Estúdio DUON ou endereço"></label>
   <label>Descrição<textarea name="descricao" placeholder="O que foi captado, cenas, equipe…">${esc(c.descricao||'')}</textarea></label>
@@ -1780,7 +1801,7 @@ function editCap(id,pre){
   ${assets?'<label>Adicionar arquivos<input type="file" id="up" multiple></label><p class="note" id="upst"></p>':''}
   <label class="chk"><input type="checkbox" name="visivel"${c.visivel!==false?' checked':''}> Mostrar na biblioteca do cliente</label>
   <p class="note danger" id="ferr"></p>
-  <div class="acts"><button class="pri">Salvar</button><button type="button" id="cx">Cancelar</button>${id?'<button type="button" id="del" class="danger" style="margin-inline-start:auto">Excluir</button>':''}</div></form></div>`;
+  <div class="acts"><button class="pri">Salvar</button><button type="button" id="cx">Cancelar</button>${id?`<button type="button" id="del" class="danger" style="margin-inline-start:auto">${c.cota?'Esvaziar':'Excluir'}</button>`:''}</div></form></div>`;
   drawerBg();
   const dF=()=>{$('#fl').innerHTML=arq.map((f,i)=>`<div class="file">${isImg(f)&&furl(f)?`<img src="${esc(furl(f))}" alt="">`:`<span class="ph">${esc(String(f.nome||'').split('.').pop().toUpperCase().slice(0,4))}</span>`}<span>${esc(f.nome)}</span><button type="button" class="sm" data-i="${i}">Remover</button></div>`).join('');$$('#fl button').forEach(b=>b.onclick=()=>{arq.splice(+b.dataset.i,1);dF()})};dF();
   if($('#up'))$('#up').onchange=async ev=>{const fs=[...ev.target.files];let n=0;for(const f of fs){$('#upst').textContent=`Enviando ${++n} de ${fs.length}…`;try{const a=await assets.upload(f);arq.push({id:a.id,url:a.url,nome:f.name,tipo:a.contentType||f.type});dF()}catch(er){$('#upst').textContent=(er&&er.message)||'Falha no envio de '+f.name;return}}$('#upst').textContent='Pronto. Clique em Salvar.';ev.target.value=''};
@@ -2460,12 +2481,12 @@ function pubCampH(c,pc,cur){const E=c.etapas||[];
   const m=c.mat||{},ent=m.entregaveis||{},ck=c.chk||{};
   const G=ckItens(c,pc,{entregaveis:ent,extras:m.extras||[]});
   const nCap=Number(ent.captacoes)||0,capD=Object.keys(c.capOk||{}).length;
-  const rows=[...(nCap?[['Captações',nCap,capD]]:[]),...G.map(g=>[g.n,g.it.length,g.it.filter(x=>ckOk(x,ck)).length])];
+  const rows=G.map(g=>[g.n,g.it.length,g.it.filter(x=>ckOk(x,ck)).length]);
   const tot=rows.reduce((t,r)=>t+r[1],0),fe=rows.reduce((t,r)=>t+Math.min(r[1],r[2]),0);
   const pil=(m.pilares||[]),ci=m.ciclo,pm=ci&&pil.length?pil[Math.min(ci.m,pil.length)-1]:'';
   const tab=rows.length?`<div class="scroll"><table class="mtt"><thead><tr><th>Entrega do contrato</th><th>Contratado</th><th>Realizado</th><th>Saldo</th></tr></thead><tbody>${rows.map(([n,q,d])=>`<tr class="${d>=q?'done':''}"><td><b>${esc(n)}</b></td><td>${q}</td><td>${d||'—'}</td><td>${Math.max(0,q-d)}</td></tr>`).join('')}</tbody></table></div>`:'';
   const lst=G.length?`<details class="howto pck"><summary><b>Ver a lista de entregas, item por item</b></summary>${G.map(g=>`<div class="ckg"><div class="ckh">${ic(g.i)}<b>${esc(g.n)}</b><em>${g.it.filter(x=>ckOk(x,ck)).length}/${g.it.length}</em></div>${g.it.map(x=>{const on=!!ckOk(x,ck);return `<div class="ckr${on?' on':''}"><span class="iok${on?' on':''}" aria-hidden="true">${on?ic('check'):''}</span><span class="ckt"><b>${esc(x.t)}</b>${x.p&&x.p.status?`<small>${esc(x.p.status)}</small>`:''}</span><span class="sr">${on?'entregue':'pendente'}</span></div>`}).join('')}</div>`).join('')}</details>`:'';
-  return `${cmf}<div class="mat pmat">${ci||m.canais?`<div class="mth">${ci?`<span class="tag">${ci.de?`Mês ${ci.m} de ${ci.de}`:`Mês ${ci.m} do contrato`}</span>`:''}${m.canais?`<span class="tag">${esc(m.canais)}</span>`:''}${tot?`<span class="tag ok">${fe} de ${tot} entregas realizadas</span>`:''}</div>`:''}
+  return `${cmf}<div class="mat pmat">${ci||m.canais||nCap?`<div class="mth">${ci?`<span class="tag">${ci.de?`Mês ${ci.m} de ${ci.de}`:`Mês ${ci.m} do contrato`}</span>`:''}${m.canais?`<span class="tag">${esc(m.canais)}</span>`:''}${tot?`<span class="tag ok">${fe} de ${tot} entregas realizadas</span>`:''}${nCap?`<span class="tag">${ic('camera')} ${Math.min(nCap,capD)} de ${nCap} ${nCap>1?'captações realizadas':'captação realizada'}</span>`:''}</div>`:''}
    ${m.objetivo?`<p class="mobj"><b>Objetivo:</b> ${esc(m.objetivo)}</p>`:''}${pm?`<p class="mpil"><b>Foco deste mês:</b> ${esc(pm)}</p>`:''}${tab}${lst}
    ${(m.servicos||[]).length?`<h4 class="mst">Incluso no acompanhamento</h4><div class="chips">${m.servicos.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}</div>`}
 function renderPortal(D,live,top){
@@ -2482,20 +2503,21 @@ function renderPortal(D,live,top){
     const nRot=rotP.length,nPc=apr.filter(([id])=>!r[id]).length;
     const precisa=pend.length?`<section class="box pnow alert"><div class="pnt">${ic('check')}<div><h2>Precisamos de você</h2><p>${[nRot?`${nRot} roteiro${nRot>1?'s':''}`:'',nPc?`${nPc} peça${nPc>1?'s':''} pronta${nPc>1?'s':''}`:''].filter(Boolean).join(' e ')} esperando sua aprovação.</p></div></div><button class="pri big" data-t="aprovar">Revisar agora →</button></section>`
       :`<section class="box pnow"><div class="pnt">${ic('check')}<div><h2>Tudo em dia</h2><p>Nada esperando você agora. Quando tiver roteiro ou peça para aprovar, aparece aqui.</p></div></div></section>`;
-    let onde='',ent='';
+    let onde='',ent='',capb='';
     if(ac){const[id,c]=ac,cur=c.etapas.find(e=>e.s!=='feito'&&e.s!=='na'),L=c.etapas,ix=cur?L.indexOf(cur):L.length,nx=cur?L.slice(ix+1).find(e=>e.s!=='feito'&&e.s!=='na'):null;
       const F=CMF[c.processo]||CMF.conteudo,dn=e=>e&&(e.s==='feito'||e.s==='na');
       const st=L[0]&&L[0].k?F.map(([n,sub,i,ks])=>{const es=ks.map(k=>L.find(e=>e.k===k)).filter(Boolean),d=es.filter(dn).length;return {n,d,tot:es.length,now:es.includes(cur),ok:!!es.length&&d===es.length}}):[];
       onde=`<section class="box"><h2>${h2('target','Onde está sua campanha')}<small>${esc(c.titulo)}</small></h2>${st.length?`<div class="cmf sm big">${st.map(x=>`<span class="cmfs ${x.ok?'ok':x.now?'now':''}"><i style="width:${x.tot?Math.round(100*x.d/x.tot):0}%"></i><em>${x.n}</em></span>`).join('')}</div>`:''}
         <div class="pst"><div><small>Agora</small><b>${esc(cur?cln(cur):'Campanha concluída')}</b></div>${nx?`<div><small>Depois</small><b>${esc(cln(nx))}</b></div>`:''}</div><button class="lk" data-t="campanha">Ver a campanha completa →</button></section>`;
-      const m=c.mat||{},pc=all.filter(([,p])=>p.campanhaId===id),G=ckItens(c,pc,{entregaveis:m.entregaveis||{},extras:m.extras||[]}),ck=c.chk||{},nCap=Number((m.entregaveis||{}).captacoes)||0;
-      const tot=G.reduce((t,g)=>t+g.it.length,0)+nCap,fe=G.reduce((t,g)=>t+g.it.filter(x=>ckOk(x,ck)).length,0)+Math.min(nCap,Object.keys(c.capOk||{}).length);
+      const m=c.mat||{},pc=all.filter(([,p])=>p.campanhaId===id),G=ckItens(c,pc,{entregaveis:m.entregaveis||{},extras:m.extras||[]}),ck=c.chk||{},nCap=Number((m.entregaveis||{}).captacoes)||0,capD=Math.min(nCap,Object.keys(c.capOk||{}).length);
+      const tot=G.reduce((t,g)=>t+g.it.length,0),fe=G.reduce((t,g)=>t+g.it.filter(x=>ckOk(x,ck)).length,0);
+      if(nCap)capb=`<section class="box"><h2>${h2('camera','Captações do mês')}</h2><div class="pbig"><b>${capD}</b><span>de ${nCap} ${nCap>1?'captações realizadas':'captação realizada'}</span></div><div class="bar"><i style="width:${Math.round(100*capD/nCap)}%"></i></div><button class="lk" data-t="bib">Ver materiais →</button></section>`;
       if(tot)ent=`<section class="box"><h2>${h2('layers','Entregas do mês')}</h2><div class="pbig"><b>${fe}</b><span>de ${tot} entregas realizadas</span></div><div class="bar"><i style="width:${Math.round(100*fe/tot)}%"></i></div><button class="lk" data-t="campanha">Ver item por item →</button></section>`}
     const prx=prog2.slice(0,3);
     const pos=`<section class="box"><h2>${h2('clock','Próximas postagens')}</h2>${prx.length?`<div class="list">${prx.map(([,d])=>`<div class="meta"><span class="tag">${esc(fd(d.publicacao))}${d.hora?' · '+esc(d.hora):''}</span><b style="font-size:14px">${esc(d.titulo)}</b></div>`).join('')}</div><button class="lk" data-t="prog">Ver a agenda completa →</button>`:'<p class="note">As datas aparecem aqui assim que as peças forem aprovadas.</p>'}</section>`;
     const TC2=txtOf(D.txt,'company'),cl3=[TC2.como1,TC2.como2,TC2.como3].filter(Boolean);
     const como=cl3.length?`<details class="box howto pcomo"${pend.length?'':' open'}><summary><b>${ic('bulb')} Como funciona</b></summary><ol class="pcl">${cl3.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:'';
-    body=precisa+`<div class="cols pcols">${onde}${ent}${pos}</div>`+como;
+    body=precisa+`<div class="cols pcols">${onde}${ent}${capb}${pos}</div>`+como;
   }else if(ptab==='campanha'){
     body=cs.length?`<div class="cols">${cs.map(([id,c])=>{const cur=c.etapas.find(e=>e.s!=='feito'&&e.s!=='na');const n=c.etapas.filter(e=>e.s==='feito'||e.s==='na').length;const pc=all.filter(([,p])=>p.campanhaId===id);const pr=Math.round(100*n/c.etapas.length);
      return `<section class="box"><div class="pch"><span class="ring" style="--p:${pr}"><b>${pr}%</b></span><div><b style="font:800 18px var(--sans)">${esc(c.titulo)}</b><small>${c.inicio?esc(fd(c.inicio)):''}${c.fim?' a '+esc(fd(c.fim)):''}</small></div></div>
