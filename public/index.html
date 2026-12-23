@@ -47,7 +47,7 @@ aside{background:radial-gradient(130% 70% at 0% 0%,#8E1110 0%,#660909 55%,#4f070
 .dot-duon{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red)}
 .dstu{display:block;height:46px;width:auto;color:var(--red)}.stlogo{display:block;margin-bottom:14px}.stlogo .dstu{height:clamp(56px,8vw,84px);color:var(--gelo)}.hero.studio{background:radial-gradient(120% 140% at 18% 30%,#A51413 0%,#8E1110 38%,#660909 100%)!important}
 ::selection{background:#8E1110;color:#F4F1F0}
-.logo .dwm{display:block!important;font:800 32px/1 "Hanken Grotesk",sans-serif!important;letter-spacing:.02em!important;color:var(--gelo)!important;white-space:nowrap}.logo .dwm svg{height:.71em;width:auto;margin-right:.04em}.logo .dwm+span{font:600 11.5px/1.4 "Hanken Grotesk",sans-serif!important;letter-spacing:.16em!important;color:var(--gelo)!important;margin-top:8px!important}
+.ckl .ckg{margin-top:14px}.ckl .ckh{display:flex;align-items:center;gap:8px;font:400 12px/1.2 var(--q);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}.ckl .ckh em{margin-left:auto;font-style:normal;color:#6B5B5B}.ckl .ckg.done .ckh em{color:#2f8a5b}.ckl .ckr{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid var(--line)}.ckl .ckt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;flex:1;background:none;border:0;padding:0;color:inherit;font:inherit}.ckl .ckt small{color:#6B5B5B;font-size:12px}.ckl .ckr.on .ckt b{text-decoration:line-through;color:#6B5B5B}.ckl .ckx{margin-left:auto;background:none;border:0;font-size:20px;line-height:1;color:#6B5B5B;cursor:pointer;min-width:36px;min-height:36px}.ckl .ckadd{display:flex;gap:8px;margin-top:14px}.ckl .ckadd input{flex:1;min-width:0}.logo .dwm{display:block!important;font:800 32px/1 "Hanken Grotesk",sans-serif!important;letter-spacing:.02em!important;color:var(--gelo)!important;white-space:nowrap}.logo .dwm svg{height:.71em;width:auto;margin-right:.04em}.logo .dwm+span{font:600 11.5px/1.4 "Hanken Grotesk",sans-serif!important;letter-spacing:.16em!important;color:var(--gelo)!important;margin-top:8px!important}
 </style>
 </head>
 <body>
@@ -604,8 +604,8 @@ const SS=[['','Pendente'],['andamento','Em andamento'],['feito','Concluída'],['
 const PST=['Em produção','Entregue ao cliente','Em ajuste','Aprovado','Postado'];
 const TIPOS=['Vídeo / Reels','Card','Carrossel','Stories','Post LinkedIn','Foto','Mídia off','Outro'];
 const TST=['Aberta','Em andamento','Concluída'];
-const ENT=[['captacoes','Captações'],['cards','Cards / carrosséis'],['videos','Vídeos / Reels'],['stories','Stories'],['fotos','Fotos (ensaio)']];
-const entOf=t=>/V[ií]deo/.test(t)?'videos':/Stories/.test(t)?'stories':/Foto/.test(t)?'fotos':/Card|Carrossel|LinkedIn/.test(t)?'cards':'';
+const ENT=[['captacoes','Captações'],['videos','Reels / vídeos'],['cards','Cards'],['carrosseis','Carrosséis'],['stories','Stories'],['fotos','Fotos (ensaio)']];
+const entOf=t=>/V[ií]deo|Reels/.test(t)?'videos':/Stories/.test(t)?'stories':/Foto/.test(t)?'fotos':/Carrossel/.test(t)?'carrosseis':/Card|LinkedIn/.test(t)?'cards':'';
 const PRODS=['Produção de conteúdo para Instagram','Tráfego pago','Conteúdo para LinkedIn','Mídia off','Branding','Fotografia (DUON STUDIO)','Consultoria de estratégia'];
 let fProd='';
 const pad=n=>String(n).padStart(2,'0');
@@ -705,7 +705,7 @@ function dItem(t){const B=(a,l,p)=>`<button class="sm${p?' pri':''}" ${a}>${l}</
   case 'etapa':return{i:'layers',t:(t.cobrar?'Acompanhar: ':'')+t.e.n,c:`${esc(nomeCli(t.c.clienteId))} · ${esc(t.c.titulo)}${t.x.s==='andamento'?' <span class="tag">em andamento</span>':''}${t.cobrar?` <span class="avs">${respDe(t.c,t.e).map(av).join('')}</span>`:''}`,a:B(`data-camp="${esc(t.id)}"`,'Abrir')+B(`data-done="${esc(t.id)}|${t.e.k}"`,ic('check')+' Concluir',1)};
   case 'sst':return{i:'camera',t:t.e.n,c:`Studio · ${esc(t.j.cliente)} · ${esc(t.j.servico)}`,a:B(`data-std="${esc(t.id)}"`,'Abrir')+B(`data-sdone="${esc(t.id)}|${t.e.k}"`,ic('check')+' Concluir',1)};
   case 'tarefa':return{i:t.t.tipo==='Ajuste'?'tool':'star',t:t.t.titulo,c:`<span class="tag ${t.t.tipo==='Ajuste'?'adj':''}">${esc(t.t.tipo==='Interna'?'Demanda interna':t.t.tipo)}</span> ${t.t.clienteId?esc(nomeCli(t.t.clienteId)):''}${t.t.criadoPor&&t.t.criadoPor!==eu?' · pedida por '+esc(t.t.criadoPor):''}`,a:B(`data-tar="${esc(t.id)}"`,'Abrir')+B(`data-tdone="${esc(t.id)}"`,ic('check')+' Concluir',1)};
-  case 'ped':return{i:entOf(t.p.tipo)==='cards'?'image':'film',t:'Editar '+t.p.titulo+(t.p.tema?' · '+t.p.tema:''),c:`${esc(nomeCli(t.p.clienteId))} · ${esc(t.c.titulo)}`,a:B(`data-peca="${esc(t.id)}"`,'Abrir')+B(`data-pedok="${esc(t.id)}"`,ic('check')+' Concluir',1)};
+  case 'ped':return{i:entOf(t.p.tipo)==='videos'?'film':'image',t:'Editar '+t.p.titulo+(t.p.tema?' · '+t.p.tema:''),c:`${esc(nomeCli(t.p.clienteId))} · ${esc(t.c.titulo)}`,a:B(`data-peca="${esc(t.id)}"`,'Abrir')+B(`data-pedok="${esc(t.id)}"`,ic('check')+' Concluir',1)};
   case 'leg':return{i:'file',t:'Escrever legenda: '+t.p.titulo,c:`${esc(nomeCli(t.p.clienteId))} · ${esc(t.p.tipo)}`,a:B(`data-lg="${esc(t.id)}"`,ic('file')+' Escrever',1)};
   case 'post':return{i:'send',t:'Postar: '+t.p.titulo,c:`${esc(nomeCli(t.p.clienteId))} · <span class="tag ok">aprovado pelo cliente</span>${t.p.hora?' · às '+esc(t.p.hora):''}`,a:B(`data-peca="${esc(t.id)}"`,'Abrir')+B(`data-posted="${esc(t.id)}"`,ic('check')+' Postado',1)};
   case 'lead':return{i:'trend',t:t.l.proxAcao,c:`Comercial · ${esc(t.l.empresa)} · ${esc(t.l.etapa)}`,a:B(`data-lead="${esc(t.id)}"`,'Abrir')+B(`data-ldone="${esc(t.id)}"`,ic('check')+' Concluir',1)};
@@ -1154,7 +1154,7 @@ function vCamp(id){
     return `<div class="stc s-${esc(x.s||'p')}${lt?' late':''}${e===cur?' cur':''}"><div class="stt"><span class="num">${x.s==='feito'?'✓':i}</span><b>${esc(e.n)}</b></div>
      <div class="meta"><span class="avs">${respDe(c,e).map(av).join('')}</span>${x.texto||(x.arquivos||[]).length?`<span class="hasc">${ic('file')}${(x.arquivos||[]).length||''}</span>`:''}</div>
      <div class="ctl2"><select data-sk="${e.k}" class="pill" aria-label="Status de ${esc(e.n)}">${opts(SS,x.s||'')}</select><input type="date" data-pk="${e.k}" value="${esc(x.prazo||'')}" aria-label="Prazo de ${esc(e.n)}"></div>
-     <button class="sm sb" data-ok="${e.k}">${ic('file')} ${x.texto||(x.arquivos||[]).length?'Abrir conteúdo':'Escrever / anexar'}</button>${(()=>{const tk=Object.keys(EDK).find(k=>EDK[k]===e.k);if(!tk)return '';const it=ps.filter(([,p])=>entOf(p.tipo)===tk);if(!it.length)return '';const fe=it.filter(([,p])=>p.ok&&p.ok.edicao).length;
+     <button class="sm sb" data-ok="${e.k}">${ic('file')} ${x.texto||(x.arquivos||[]).length?'Abrir conteúdo':'Escrever / anexar'}</button>${(()=>{const tks=Object.keys(EDK).filter(k=>EDK[k]===e.k);if(!tks.length)return '';const it=ps.filter(([,p])=>tks.includes(entOf(p.tipo)));if(!it.length)return '';const fe=it.filter(([,p])=>p.ok&&p.ok.edicao).length;
       return `<div class="stit"><small>${fe}/${it.length} prontos</small>${it.map(([pid,p])=>{const on=!!(p.ok&&p.ok.edicao);return `<div class="stir${on?' on':''}"><button type="button" class="iok${on?' on':''}" data-iok="${esc(pid)}|edicao" aria-pressed="${on}" aria-label="OK ${esc(p.titulo)}">${on?ic('check'):''}</button><button type="button" class="lnk" data-peca="${esc(pid)}"><b>${esc(p.titulo)}</b>${p.tema?`<small>${esc(p.tema)}</small>`:''}</button></div>`}).join('')}</div>`})()}</div>`}).join('')}</div>`}).join('')}</div></section>
   ${itensH(id,c,ps,cl)}
   <div class="cols cgrid" style="grid-template-columns:minmax(0,1.5fr) minmax(min(320px,100%),1fr);margin-top:16px">
@@ -1165,15 +1165,17 @@ function vCamp(id){
      <div class="pdfrow"><span class="ki">${ic('file')}</span><div><b>PDF geral</b><small>${c.pdf&&furl(c.pdf)?`<a href="${esc(furl(c.pdf))}" target="_blank" rel="noopener">${esc(c.pdf.nome)}</a>`:'Ainda não enviado · o cliente baixa no portal'}</small></div>${assets?`<label class="lk">${ic('download')} ${c.pdf?'Trocar':'Enviar'}<input type="file" id="pdfup" accept="application/pdf" hidden></label>`:''}</div><p class="note" id="pdfst"></p></section>
    </div>
    <div style="display:grid;gap:16px;align-content:start">
-    <section class="box plan"><h2>${h2('target','Planejamento do mês')}<small>${c.mes?esc(cap(pd(c.mes+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))):''}</small></h2>
+    <section class="box plan"><h2>${h2('target','Briefing do mês')}<small>${c.mes?esc(cap(pd(c.mes+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))):''}</small></h2>
      ${c.tema||c.objetivo||(c.temas||[]).length?`${c.tema?`<div class="tema"><span>Tema</span><b>${esc(c.tema)}</b></div>`:''}${c.objetivo?`<p style="margin:0">${ic('target')} <b>Objetivo:</b> ${esc(c.objetivo)}</p>`:''}${(c.temas||[]).length?`<div class="pautas">${c.temas.map(t=>`<span>${ic('bulb')}${esc(t)}</span>`).join('')}</div>`:''}${c.refs?`<p class="note" style="white-space:pre-wrap">${esc(c.refs)}</p>`:''}`:ill('target','Defina o tema do mês','Clique em Editar campanha para registrar tema, objetivo e pautas.')}</section>
-    ${(()=>{const e=cl.entregaveis||{};const ks=ENT.filter(([k])=>e[k]);if(!ks.length)return '';const cn={};ps.forEach(([,p])=>{const k=entOf(p.tipo);if(k)cn[k]=(cn[k]||0)+1});cn.captacoes=cp.length;
-     const falta={};ks.forEach(([k])=>{if(k==='captacoes')return;const d=e[k]-(cn[k]||0);if(d>0)falta[k]=d});const nf=Object.values(falta).reduce((a,b)=>a+b,0);
-     return `<section class="box"><h2>${h2('check','Entregáveis do contrato')}<small>${nf?`<button class="sm" id="gfalta" data-q='${esc(JSON.stringify(falta))}'>Criar ${nf} que falta${nf>1?'m':''}</button>`:'por mês'}</small></h2><div class="entg">${ks.map(([k,t])=>{const a=cn[k]||0,m=e[k],p=Math.min(100,Math.round(100*a/m));return `<div class="entr"><span class="ring" style="--p:${p}"><b>${a}/${m}</b></span><small>${esc(t)}</small></div>`}).join('')}</div></section>`})()}
+    ${checklistH(id,c,ps,cl)}
     <section class="box"><h2>${h2('tool','Ajustes e extras')}<small><button class="sm" id="nt">+ Demanda</button></small></h2><div class="list">${ts.map(([tid,t])=>`<button class="urow" data-tar="${esc(tid)}"><span class="ti">${ic(t.tipo==='Ajuste'?'tool':'star')}</span><div><b>${esc(t.titulo)}</b><small>${esc(t.tipo)} · ${esc(t.responsavel||'—')}${t.prazo?' · '+esc(fd(t.prazo)):''}</small></div><em class="${t.status==='Concluída'?'okt':''}">${esc(t.status)}</em></button>`).join('')||'<p class="note">Nada pendente.</p>'}</div></section>
    </div></div>`;
   $('#back').onclick=e=>{e.preventDefault();selCamp='';render()};
   $('#ec').onclick=()=>editCamp(id);
+  $$('[data-ck]').forEach(b=>b.onclick=async()=>{b.disabled=true;const cc=camps[id];const m={...(cc.chk||{})};const k=b.dataset.ck;if(m[k])delete m[k];else m[k]={por:eu||'',em:today};try{await db.doc('campanhas/'+id).set({...cc,chk:m})}catch(e){toast('Não foi possível salvar');b.disabled=false}});
+  if($('#ckadd'))$('#ckadd').onsubmit=async ev=>{ev.preventDefault();const v=ev.target.n.value.trim();if(!v)return;const cc=camps[id];try{await db.doc('campanhas/'+id).set({...cc,itensAvulsos:[...(cc.itensAvulsos||[]),{id:Date.now().toString(36),n:v}]})}catch(e){toast('Não foi possível salvar')}};
+  $$('[data-ckdel]').forEach(b=>b.onclick=async()=>{const cc=camps[id];const m={...(cc.chk||{})};delete m['a_'+b.dataset.ckdel];try{await db.doc('campanhas/'+id).set({...cc,itensAvulsos:(cc.itensAvulsos||[]).filter(x=>x.id!==b.dataset.ckdel),chk:m})}catch(e){toast('Não foi possível salvar')}});
+  $$('.ckl [data-peca]').forEach(b=>b.onclick=()=>editPeca(b.dataset.peca));
   if($('#gfalta'))$('#gfalta').onclick=async()=>{const b=$('#gfalta');b.disabled=true;b.textContent='Criando…';const n=await criarPecas(id,c,JSON.parse(b.dataset.q));toast(`${n} peças criadas`)};
   $('#np').onclick=()=>editPeca(null,{campanhaId:id});
   $$('[data-iok]').forEach(b=>b.onclick=async()=>{b.disabled=true;const[pid,k]=b.dataset.iok.split('|');try{await toggleItem(id,pid,k)}catch(e){toast('Não foi possível salvar');b.disabled=false}});
@@ -1206,12 +1208,31 @@ function editStep(id,k){
   $('#fm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const rr=f.getAll('r');
     await patchStep(id,k,{obs:f.get('obs').trim(),texto:f.get('texto'),arquivos:arq,resp:rr.length&&rr.join()!==e.r.join()?rr:null});close()};
 }
-const TIPO_ENT={videos:'Vídeo / Reels',cards:'Card',stories:'Stories',fotos:'Foto'};
-const NOME_ENT={videos:'Vídeo',cards:'Card',stories:'Stories',fotos:'Foto'};
-const EDK={videos:'edvideo',cards:'edcards'};
-async function fecharEdicaoSeTudo(cid,tipoK,over){const c=camps[cid];const sk=EDK[tipoK];if(!c||!sk)return;const L=Object.entries(pecas).map(([k,p])=>(over&&over[k])||p).filter(p=>p.campanhaId===cid&&entOf(p.tipo)===tipoK);
+const TIPO_ENT={videos:'Vídeo / Reels',cards:'Card',carrosseis:'Carrossel',stories:'Stories',fotos:'Foto'};
+const NOME_ENT={videos:'Reels',cards:'Card',carrosseis:'Carrossel',stories:'Stories',fotos:'Foto'};
+const EDK={videos:'edvideo',cards:'edcards',carrosseis:'edcards'};
+async function fecharEdicaoSeTudo(cid,tipoK,over){const c=camps[cid];const sk=EDK[tipoK];if(!c||!sk)return;const L=Object.entries(pecas).map(([k,p])=>(over&&over[k])||p).filter(p=>p.campanhaId===cid&&EDK[entOf(p.tipo)]===sk);
   if(L.length&&L.every(p=>p.ok&&p.ok.edicao)&&!done(ST(c,{k:sk}))){await patchStep(cid,sk,{s:'feito'});toast(`Todas as peças editadas: etapa “${(EP(c).find(e=>e.k===sk)||{}).n||'Edição'}” concluída`)}}
 async function okEdicao(pid,on){const p=pecas[pid];if(!p)return;const n={...p,ok:{...(p.ok||{})}};if(on)n.ok.edicao={por:eu||'',em:today};else delete n.ok.edicao;await savePeca(pid,n);if(on)await fecharEdicaoSeTudo(p.campanhaId,entOf(p.tipo),{[pid]:n})}
+/* Checklist de entrega: cada conteúdo do contrato vira um item separado */
+const CKT=[['videos','Reels','film'],['cards','Cards','image'],['carrosseis','Carrosséis','layers'],['stories','Stories','image'],['fotos','Fotos','camera']];
+function ckItens(c,ps,cl){const e=cl.entregaveis||{},G=[];
+  CKT.forEach(([k,n,i])=>{const pk=ps.filter(([,p])=>entOf(p.tipo)===k).sort((a,b)=>String(a[1].titulo).localeCompare(String(b[1].titulo),'pt',{numeric:true}));const q=Math.max(Number(e[k])||0,pk.length);if(!q)return;const it=[];
+    for(let j=1;j<=q;j++){const pp=pk[j-1];it.push({key:k+'_'+j,t:pp?pp[1].titulo:`${NOME_ENT[k]} ${j}`,pid:pp&&pp[0],p:pp&&pp[1]})}
+    G.push({n,i,k,falta:Math.max(0,(Number(e[k])||0)-pk.length),it})});
+  (cl.extras||[]).forEach(x=>{const q=Number(x.q)||1,sl=norm(x.n).replace(/[^a-z0-9]+/g,'-');const it=[];for(let j=1;j<=q;j++)it.push({key:'x_'+sl+'_'+j,t:q>1?`${x.n} ${j}`:x.n});G.push({n:x.n,i:'star',it})});
+  const av=c.itensAvulsos||[];if(av.length)G.push({n:'Só desta campanha',i:'bulb',it:av.map(x=>({key:'a_'+x.id,t:x.n,aid:x.id}))});
+  return G}
+function checklistH(id,c,ps,cl){const G=ckItens(c,ps,cl),ck=c.chk||{},all=G.flatMap(g=>g.it);
+  const fe=all.filter(x=>ck[x.key]).length,tot=all.length,pc=tot?Math.round(100*fe/tot):0;
+  const falta={};G.forEach(g=>{if(g.falta)falta[g.k]=g.falta});const nf=Object.values(falta).reduce((a,b)=>a+b,0);
+  const quem=o=>o?[o.por,o.em?fd(o.em):''].filter(Boolean).join(' · '):'';
+  return `<section class="box ckl"><h2>${h2('check','Checklist de entrega')}<small>${tot?`${fe} de ${tot} entregues · ${pc}%`:''}</small></h2>
+   ${tot?`<div class="bar" style="margin:-4px 0 6px"><i style="width:${pc}%"></i></div>`:'<p class="note">O contrato deste cliente ainda não tem entregáveis. Cadastre em Clientes → Editar (reels, cards, carrosséis e outros) ou adicione itens só desta campanha abaixo.</p>'}
+   ${G.map(g=>{const d=g.it.filter(x=>ck[x.key]).length;return `<div class="ckg${d===g.it.length?' done':''}"><div class="ckh">${ic(g.i)}<b>${esc(g.n)}</b><em>${d}/${g.it.length}</em></div>${g.it.map(x=>{const o=ck[x.key],on=!!o,sub=x.p?[x.p.tema,x.p.status].filter(Boolean).join(' · '):on?quem(o):'';
+     return `<div class="ckr${on?' on':''}"><button type="button" class="iok${on?' on':''}" data-ck="${esc(x.key)}" aria-pressed="${on}" aria-label="Entregue: ${esc(x.t)}"${on?` title="Entregue · ${esc(quem(o))}"`:''}>${on?ic('check'):''}</button>${x.pid?`<button type="button" class="lnk ckt" data-peca="${esc(x.pid)}"><b>${esc(x.t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`:`<span class="ckt"><b>${esc(x.t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>`}${x.aid?`<button type="button" class="ckx" data-ckdel="${esc(x.aid)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</div>`}).join('')}</div>`}).join('')}
+   <form class="ckadd" id="ckadd"><input name="n" placeholder="Outro item desta campanha" aria-label="Novo item da checklist"><button class="sm">+ Item</button></form>
+   ${nf?`<button class="sm" id="gfalta" style="margin-top:10px" data-q='${esc(JSON.stringify(falta))}'>Criar as ${nf} peças que faltam</button>`:''}</section>`}
 /* Itens do contrato: lista única por campanha, com OK separado por etapa */
 const ICOL=[['cap','Captação','camera'],['edicao','Edição','film'],['legenda','Legenda','file'],['aprovado','Aprovação do cliente','check'],['postado','Postagem','send']];
 function okDe(p,k){if(k==='aprovado')return ['Aprovado','Postado'].includes(p.status)?(p.ok&&p.ok.aprovado)||{por:'',em:''}:null;if(k==='postado')return p.status==='Postado'?(p.ok&&p.ok.postado)||{por:'',em:''}:null;return (p.ok||{})[k]||null}
@@ -1229,7 +1250,7 @@ function itensH(id,c,ps,cl){
    <div class="scroll"><table class="itt"><thead><tr><th>Item</th>${ICOL.map(([,n,i])=>`<th>${ic(i)} ${esc(n)}</th>`).join('')}</tr></thead><tbody>
    ${rows.map(r=>{if(r.cap)return `<tr class="${r.ok?'done':''}"><td><b>${ic('camera')} ${esc(r.t)}</b></td>${cel(!!r.ok,`data-cok="${r.i}"`,r.ok)}<td class="na" colspan="4">—</td></tr>`;
      const all=ICOL.slice(1).every(([k])=>okDe(r.p,k));
-     return `<tr class="${all?'done':''}"><td><button type="button" class="lnk" data-peca="${esc(r.pid)}"><b>${ic(r.tipo==='cards'?'image':r.tipo==='videos'?'film':'file')} ${esc(r.t)}</b></button><small>${r.p.tema?esc(r.p.tema)+' · ':''}${esc(r.p.status||'')}${r.p.publicacao?' · '+esc(fd(r.p.publicacao)):''}</small></td><td class="na">—</td>${ICOL.slice(1).map(([k])=>{const o=okDe(r.p,k);return cel(!!o,`data-iok="${esc(r.pid)}|${k}"`,o)}).join('')}</tr>`}).join('')}
+     return `<tr class="${all?'done':''}"><td><button type="button" class="lnk" data-peca="${esc(r.pid)}"><b>${ic(r.tipo==='cards'||r.tipo==='carrosseis'?'image':r.tipo==='videos'?'film':'file')} ${esc(r.t)}</b></button><small>${r.p.tema?esc(r.p.tema)+' · ':''}${esc(r.p.status||'')}${r.p.publicacao?' · '+esc(fd(r.p.publicacao)):''}</small></td><td class="na">—</td>${ICOL.slice(1).map(([k])=>{const o=okDe(r.p,k);return cel(!!o,`data-iok="${esc(r.pid)}|${k}"`,o)}).join('')}</tr>`}).join('')}
    </tbody></table></div>
    ${nCap||ps.length?'':''}<p class="note">Clique no quadrado para dar OK (ou tirar). Aprovação do cliente e postagem também mudam o status da peça.</p></section>`}
 async function toggleItem(cid,pid,k){const p=pecas[pid];if(!p)return;if(k==='edicao')return okEdicao(pid,!okDe(p,'edicao'));const on=!okDe(p,k),stamp={por:eu||'',em:today},n={...p,ok:{...(p.ok||{})}};
@@ -1239,7 +1260,7 @@ async function toggleItem(cid,pid,k){const p=pecas[pid];if(!p)return;if(k==='edi
   await savePeca(pid,n)}
 async function toggleCap(cid,i){const c=camps[cid];if(!c)return;const m={...(c.capOk||{})};if(m[i])delete m[i];else m[i]={por:eu||'',em:today};await db.doc('campanhas/'+cid).set({...c,capOk:m})}
 async function criarPecas(cid,c,qtd,temas){
-  const seq=[];const rest={...qtd};let more=true;while(more){more=false;for(const k of ['videos','cards','stories','fotos'])if(rest[k]>0){seq.push(k);rest[k]--;more=true}}
+  const seq=[];const rest={...qtd};let more=true;while(more){more=false;for(const k of ['videos','cards','carrosseis','stories','fotos'])if(rest[k]>0){seq.push(k);rest[k]--;more=true}}
   if(!seq.length)return 0;
   const ini=c.inicio&&c.fim&&c.fim>=c.inicio?c.inicio:today,fim=c.inicio&&c.fim&&c.fim>=c.inicio?c.fim:addD(today,30);
   const span=(pd(fim)-pd(ini))/864e5,cont={};
@@ -1271,7 +1292,7 @@ function editCamp(id,pre){
   const gpl=()=>{if(id)return;const x=clientes[$('#fm [name=clienteId]').value];const e=(x&&x.entregaveis)||{};const t=ENT.filter(([k])=>e[k]&&k!=='captacoes').map(([k,n])=>e[k]+' '+n.toLowerCase());$('#gpw').classList.toggle('hide',!t.length||$('#fproc').value!=='conteudo');$('#gpl').textContent='Criar as peças do contrato já com datas de postagem: '+t.join(', ')};
   const tpc=()=>{const box=$('#tpc');if(!box)return;let rows=[];
     if(id)rows=Object.entries(pecas).filter(([,p])=>p.campanhaId===id&&EDK[entOf(p.tipo)]).sort((a,b)=>String(a[1].titulo).localeCompare(String(b[1].titulo),'pt',{numeric:true})).map(([pid,p])=>[`tp_${pid}`,p.titulo,p.tema||'']);
-    else{const x=clientes[$('#fm [name=clienteId]').value];const e=(x&&x.entregaveis)||{};if($('#fproc').value==='conteudo')['videos','cards'].forEach(k=>{for(let i=1;i<=(Number(e[k])||0);i++)rows.push([`tn_${k}_${i}`,`${NOME_ENT[k]} ${i}`,''])})}
+    else{const x=clientes[$('#fm [name=clienteId]').value];const e=(x&&x.entregaveis)||{};if($('#fproc').value==='conteudo')['videos','cards','carrosseis'].forEach(k=>{for(let i=1;i<=(Number(e[k])||0);i++)rows.push([`tn_${k}_${i}`,`${NOME_ENT[k]} ${i}`,''])})}
     box.innerHTML=rows.length?`<fieldset class="tpcf"><legend>Tema de cada peça</legend><p class="note">Cada vídeo e card vira uma demanda separada na etapa de edição, já com o tema.</p><div class="tpcg">${rows.map(([n,t,v])=>`<label>${esc(t)}<input name="${n}" value="${esc(v)}" placeholder="Tema"></label>`).join('')}</div></fieldset>`:''};
   $('#fm [name=clienteId]').onchange=()=>{autoProc();gpl();tpc()};$('#fproc').onchange=()=>{gpl();tpc()};autoProc();gpl();tpc();
   if($('#del'))$('#del').onclick=async()=>{if(Object.values(pecas).some(p=>p.campanhaId===id)){$('#ferr').textContent='Exclua as peças desta campanha antes.';return}if(!confirmBtn($('#del')))return;
@@ -2166,11 +2187,12 @@ function editCliente(id){
   <label>Dia de vencimento<input type="number" min="1" max="31" name="venc" value="${esc(c.venc||'')}"></label></div>
   <div><b>Entregáveis por mês</b><p class="note">O que o contrato promete. A campanha mostra quanto já foi produzido.</p></div>
   <div class="row2">${ENT.map(([k,t])=>`<label>${t}<input type="number" min="0" name="e_${k}" value="${esc((c.entregaveis||{})[k]||'')}"></label>`).join('')}</div>
+  <label>Outros entregáveis (um por linha, com a quantidade na frente)<textarea name="extras" style="min-height:72px" placeholder="4 Posts para LinkedIn&#10;1 Peça de mídia off&#10;1 Relatório de tráfego">${esc((c.extras||[]).map(x=>`${x.q} ${x.n}`).join('\n'))}</textarea></label>
   <p class="note danger" id="ferr"></p>
   <div class="acts"><button class="pri">Salvar</button><button type="button" id="cx">Cancelar</button>${id?'<button type="button" id="del" class="danger" style="margin-inline-start:auto">Excluir</button>':''}</div></form></div>`;
   drawerBg();
   if($('#del'))$('#del').onclick=async()=>{if(Object.values(camps).some(x=>x.clienteId===id)){$('#ferr').textContent='Este cliente tem campanhas. Exclua as campanhas antes.';return}if(!confirmBtn($('#del')))return;const ym=today.slice(0,7);for(const[fid,x]of Object.entries(fin))if(x.clienteId===id&&/^mens-/.test(fid)&&x.status!=='Pago'&&fid.slice(-7)>ym)await db.doc('fin/'+fid).delete();if(c.uid)await db.doc('portal/'+c.uid).delete();await db.doc('clientes/'+id).delete();close()};
-  $('#fm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const pr=f.getAll('pr');const x=f.get('prx').trim();if(x&&!pr.includes(x))pr.push(x);const ent={};ENT.forEach(([k])=>{const v=Number(f.get('e_'+k)||0);if(v)ent[k]=v});const n={...c,nome:f.get('nome').trim(),segmento:f.get('segmento').trim(),contato:f.get('contato').trim(),produtos:pr,status:f.get('status'),valor:Number(f.get('valor')||0),inicio:f.get('inicio'),encerramento:f.get('status')==='Encerrado'?(f.get('encerramento')||today):'',meses:Number(f.get('meses')||0),venc:Number(f.get('venc')||0),entregaveis:ent};
+  $('#fm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const pr=f.getAll('pr');const x=f.get('prx').trim();if(x&&!pr.includes(x))pr.push(x);const ent={};ENT.forEach(([k])=>{const v=Number(f.get('e_'+k)||0);if(v)ent[k]=v});const n={...c,nome:f.get('nome').trim(),segmento:f.get('segmento').trim(),contato:f.get('contato').trim(),produtos:pr,status:f.get('status'),valor:Number(f.get('valor')||0),inicio:f.get('inicio'),encerramento:f.get('status')==='Encerrado'?(f.get('encerramento')||today):'',meses:Number(f.get('meses')||0),venc:Number(f.get('venc')||0),entregaveis:ent,extras:String(f.get('extras')||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(\d+)\s*x?\s+(.+)$/i.exec(l);return m?{q:Number(m[1]),n:m[2].trim()}:{q:1,n:l}})};
     const nid=id||db.collection('clientes').doc().id;
     try{await db.doc('clientes/'+nid).set(n);if(n.uid)await db.doc('portal/'+n.uid).set({nome:n.nome});
       const ym=today.slice(0,7);let ch=await syncMens(nid,n,ym);
