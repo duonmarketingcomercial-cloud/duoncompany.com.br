@@ -192,7 +192,7 @@ window.claude = {
     return null; // mcp (agenda), desktop etc. ainda não disponíveis nesta versão
   }
 };
-window.DUON_FB = { sair: () => signOut(auth).then(() => location.reload()), get nome() { return S.nome; }, get email() { return S.email; }, get papel() { return S.role; } };
+window.DUON_FB = { sair: () => signOut(auth).then(() => location.reload()), get nome() { return S.nome; }, get email() { return S.email; }, get papel() { return S.role; }, get espaco() { return S.espaco || ''; } };
 
 /* ---------- tela de login ---------- */
 const css = `
@@ -267,7 +267,7 @@ async function entrar(u) {
   S.user = u; S.email = String(u.email || '').toLowerCase();
   if (OWNERS.map(x => x.toLowerCase()).includes(S.email)) { S.role = 'dono'; S.nome = 'Natasha'; }
   else {
-    try { const s = await getDoc(doc(fs, 'equipe/' + S.email)); if (s.exists()) { const d = s.data(); S.role = 'equipe'; S.nome = d.nome || ''; } } catch (e) { console.warn('[duon] equipe', e.code || e); }
+    try { const s = await getDoc(doc(fs, 'equipe/' + S.email)); if (s.exists()) { const d = s.data(); S.role = 'equipe'; S.nome = d.nome || ''; S.espaco = d.espaco === 'studio' ? 'studio' : 'company'; } } catch (e) { console.warn('[duon] equipe', e.code || e); }
     if (!S.role) {
       try { const s = await getDoc(doc(fs, 'portal/' + S.email)); if (s.exists()) S.role = 'cliente'; } catch (e) { /* sem acesso */ }
     }
