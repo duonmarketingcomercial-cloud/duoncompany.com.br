@@ -24,6 +24,7 @@ service cloud.firestore {
     // Operação: toda a equipe lê e escreve
     match /clientes/{id} { allow read, write: if equipe(); }
     match /campanhas/{id} { allow read, write: if equipe(); }
+    match /capas/{id} { allow read: if equipe(); allow write: if dona(); }
     match /pecas/{id} { allow read, write: if equipe(); }
     match /tarefas/{id} { allow read, write: if equipe(); }
     match /leads/{id} { allow read, write: if equipe(); }
