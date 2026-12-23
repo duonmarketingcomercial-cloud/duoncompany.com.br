@@ -28,7 +28,9 @@ service cloud.firestore {
     match /pecas/{id} { allow read, write: if equipe(); }
     match /tarefas/{id} { allow read, write: if equipe(); }
     match /leads/{id} { allow read, write: if equipe(); }
-    match /studio/{id} { allow read, write: if equipe(); }
+    match /studio/{id} { allow read, write: if equipe();
+      match /previas/{p} { allow read, write: if equipe(); }
+    }
     match /captacoes/{id} { allow read, write: if equipe(); }
 
     // Configurações: o financeiro e a lista de acessos são só da dona
