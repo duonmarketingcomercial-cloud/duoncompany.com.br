@@ -1153,12 +1153,12 @@ async function patchStep(id,k,patch){
   if(patch.s==='feito'){nx=L.slice(i+1).find(e=>!done(ST(c0,e)));if(nx&&!ST(c0,nx).s)up[nx.k]={s:'andamento'};else nx=null}
   let px='';if(k==='captacao'&&(patch.prazo||patch.s==='feito')){px=patch.s==='feito'?today:patch.prazo;const o=posCapt(c0,px);for(const q in o)up[q]={...(up[q]||{}),...o[q]}}
   try{await db.doc('campanhas/'+id).update({etapas:up});
-    const c=structuredClone(c0);c.etapas=c.etapas||{};for(const q in up)c.etapas[q]={...(c.etapas[q]||{}),...up[q]};await mirrorCamp(id,c);
+    const c=structuredClone(c0);c.etapas=c.etapas||{};for(const q in up)c.etapas[q]={...(c.etapas[q]||{}),...up[q]};mirrorCamp(id,c).catch(er=>console.warn('[duon] portal',er));
     if(nx)toast(`“${nx.n}” começou · ${respDe(c,nx).join(', ')}`);
     if(px&&up.entrega)toast(`Captação em ${fd(px)} · entrega ajustada para ${fd(up.entrega.prazo)}`);
     if(patch.s==='feito'&&k==='entrega'){let n=0;for(const[pid,p]of Object.entries(pecas))if(p.campanhaId===id&&p.status==='Em produção'){await savePeca(pid,{...p,status:'Entregue ao cliente'});n++}
       if(n)toast(`${n} peça${n>1?'s foram enviadas':' foi enviada'} para aprovação do cliente`)}}
-  catch(e){alert2('Não foi possível salvar a etapa.')}
+  catch(e){console.error('[duon] etapa',e);alert2('Não foi possível salvar a etapa. '+((e&&e.code)||''))}
 }
 function alert2(t){const n=document.createElement('p');n.className='danger';n.textContent=t;$('#main').prepend(n);setTimeout(()=>n.remove(),5000)}
 function vCampanhas(){

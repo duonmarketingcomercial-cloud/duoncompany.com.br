@@ -6,7 +6,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, reload,
   reauthenticateWithPopup, linkWithPopup, signInWithRedirect, getRedirectResult,
   reauthenticateWithRedirect, linkWithRedirect } from 'firebase/auth';
-import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, query, where, FieldPath } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { firebaseConfig, OWNERS } from './config.js';
 
@@ -47,7 +47,13 @@ function mkDoc(p) {
     id: p.split('/').pop(), path: p,
     async get() { return wrapDoc(await getDoc(doc(fs, p))); },
     async set(d) { await setDoc(doc(fs, p), enc(d) || {}); },
-    async update(d) { await updateDoc(doc(fs, p), enc(d) || {}); },
+    // update mescla campos aninhados (como a versão anterior): {etapas:{x:{s:1}}} altera só etapas.x.s
+    async update(d) {
+      const pares = [];
+      const walk = (o, cam) => { for (const k in o) { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) walk(v, [...cam, k]); else pares.push(new FieldPath(...cam, k), v); } };
+      walk(enc(d) || {}, []);
+      if (pares.length) await updateDoc(doc(fs, p), ...pares);
+    },
     async delete() { await deleteDoc(doc(fs, p)); },
     onSnapshot(next, err) { return onSnapshot(doc(fs, p), s => next(wrapDoc(s)), err || (e => console.warn('[duon]', p, e.code || e))); },
     collection: c => mkCol(p + '/' + c)
