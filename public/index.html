@@ -2133,7 +2133,7 @@ function vFin(){
   const rows=(fFil==='a'?atr:mes).filter(([,f])=>F[fFil](f)).sort((a,b)=>String(a[1].venc).localeCompare(String(b[1].venc)));
   const res=rec-desp;
   $('#main').innerHTML=head('Financeiro','Receitas da DUON Company e do DUON Studio, despesas e o que está para entrar e sair.',null,'<div class="btns"><button class="pri" id="nr">+ Receita</button><button id="nd">+ Despesa</button><button id="fcfg">'+ic('tool')+' Configurar</button></div>')+
-  `<div class="calhead"><button id="fp" aria-label="Mês anterior">‹</button><h3>${esc(cap(finM.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})))}</h3><button id="fn" aria-label="Próximo mês">›</button><button class="sm" id="gm">Gerar mensalidades e despesas fixas do mês</button></div>
+  `<div class="calhead"><button id="fp" aria-label="Mês anterior">‹</button><h3>${esc(cap(finM.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})))}</h3><button id="fn" aria-label="Próximo mês">›</button><button class="sm" id="gm">${ymOf(finM)>today.slice(0,7)?`Lançar contratos e despesas fixas até ${esc(cap(finM.toLocaleDateString('pt-BR',{month:'long'})))}`:'Gerar mensalidades e despesas fixas do mês'}</button></div>
   ${finMsg?`<p class="note" style="margin:-4px 0 12px">${esc(finMsg)}</p>`:''}
   <div class="segbar"><div class="seg">${[['','Tudo','grid'],['Company','DUON Company','briefcase'],['Studio','DUON Studio','camera']].map(([k,t,i])=>`<button class="${fU===k?'on':''}" data-fu="${k}">${ic(i)}${t}</button>`).join('')}</div>
    <label>Categoria<select id="fcat"><option value="">Todas</option>${[...CAT_R,...CAT_D].map(c=>`<option${fCat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
@@ -2294,14 +2294,16 @@ async function autoMens(){if(!dono)return;const ym=today.slice(0,7);if(autoM===y
   try{for(const[cid,c]of Object.entries(clientes)){n+=await syncMens(cid,c,ym);for(const fid of Object.keys(fin))if(fid.startsWith('mens-'+cid+'-')&&fid.slice(-7)>ym)n+=await syncMens(cid,c,fid.slice(-7))}}catch(e){autoM=''}
   if(n)toast(`${n} mensalidade${n>1?'s':''} de ${cap(pd(ym+'-01').toLocaleDateString('pt-BR',{month:'long'}))} lançada${n>1?'s':''} no financeiro`)}
 async function gerarMes(){
-  const ym=ymOf(finM),[Y,M]=ym.split('-').map(Number),last=new Date(Y,M,0).getDate();let n=0,sem=0;
-  try{
+  const alvo=ymOf(finM),hoje=today.slice(0,7),meses=[];if(alvo<=hoje)meses.push(alvo);else{const d=new Date(Number(hoje.slice(0,4)),Number(hoje.slice(5,7))-1,1);while(ymOf(d)<=alvo){meses.push(ymOf(d));d.setMonth(d.getMonth()+1)}}
+  let n=0,sem=0;
+  try{for(const ym of meses){const[Y,M]=ym.split('-').map(Number),last=new Date(Y,M,0).getDate();sem=0;
     for(const[cid,c]of Object.entries(clientes)){if((c.status||'Ativo')==='Ativo'&&!c.valor){sem++;continue}n+=await syncMens(cid,c,ym)}
     for(const[tid,t]of Object.entries(fin)){if(!t.rec||t.origem||String(t.venc).slice(0,7)>=ym)continue;const fid='rr-'+tid+'-'+ym;if(finAll[fid])continue;
       await db.doc('fin/'+fid).set({...t,rec:false,origem:tid,status:'Pendente',pagoEm:'',venc:ym+'-'+pad(Math.min(Number(String(t.venc).slice(8,10))||10,last)),criadoEm:Date.now()});n++}
     for(const[pid,h]of Object.entries(folha)){if(h.ativo===false||!h.salario)continue;const fid='folha-'+pid+'-'+ym;if(finAll[fid])continue;
-      await db.doc('fin/'+fid).set({tipo:'Despesa',desc:'Salário · '+h.pessoa,cat:'Folha de pagamento',unidade:'Company',valor:Number(h.salario),venc:ym+'-'+pad(Math.min(h.dia||5,last)),status:'Pendente',pessoa:h.pessoa,auto:true,criadoEm:Date.now()});n++}
-    finMsg=`${n} lançamento${n===1?'':'s'} criado${n===1?'':'s'} para o mês.${sem?` ${sem} cliente${sem>1?'s':''} ativo${sem>1?'s':''} sem valor de contrato ficaram de fora.`:''}`;
+      await db.doc('fin/'+fid).set({tipo:'Despesa',desc:'Salário · '+h.pessoa,cat:'Folha de pagamento',unidade:'Company',valor:Number(h.salario),venc:ym+'-'+pad(Math.min(h.dia||5,last)),status:'Pendente',pessoa:h.pessoa,auto:true,criadoEm:Date.now()});n++}}
+    const nm=k=>cap(pd(k+'-01').toLocaleDateString('pt-BR',{month:'long'}));
+    finMsg=`${n} lançamento${n===1?'':'s'} criado${n===1?'':'s'} ${meses.length>1?`de ${nm(meses[0])} a ${nm(meses[meses.length-1])}`:'para o mês'}.${sem?` ${sem} cliente${sem>1?'s':''} ativo${sem>1?'s':''} sem valor de contrato ficaram de fora.`:''}`;
   }catch(e){finMsg='Não foi possível gerar todos os lançamentos.'}
   render();
 }
