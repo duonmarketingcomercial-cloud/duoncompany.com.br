@@ -32,6 +32,8 @@ service cloud.firestore {
       match /previas/{p} { allow read, write: if equipe(); }
     }
     match /captacoes/{id} { allow read, write: if equipe(); }
+    // Rotina diária: confirmações da pauta, da distribuição e dos compromissos de amanhã
+    match /rotina/{id} { allow read, write: if equipe(); }
 
     // Configurações: o financeiro e a lista de acessos são só da dona
     match /config/{id} {
