@@ -688,6 +688,25 @@ img,video{max-width:100%}
 .board .vtm{aspect-ratio:1/1}
 .stf{grid-column:2;display:flex;gap:10px;align-items:flex-start;margin:6px 0 6px}.stth{flex:none;width:56px;aspect-ratio:4/5;border-radius:8px;background:#efe6e6 center/cover no-repeat;display:grid;place-items:center;color:var(--acc);border:1px solid var(--line)}.stth svg{width:18px;height:18px}.stfb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.stbt{font-size:12px!important}.stfl{flex:1;min-width:0;display:grid;gap:4px;font-size:12px;margin:0}.stfl>span{color:#6B5B5B}.stfl textarea{min-height:74px;font-size:13px;margin:0}.subindo{opacity:.5;pointer-events:none}.dmv .stf{grid-column:auto;margin:0}
 .lgm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#E6DEDE;color:#8E1110;font:700 10px/1 'Hanken Grotesk',sans-serif;font-style:normal;vertical-align:-4px;margin-right:6px;overflow:hidden;flex:none;text-transform:uppercase}.lgm.im{background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.08)}.lgm img{width:100%;height:100%;object-fit:cover;display:block}.lgm.big{width:30px;height:30px;border-radius:8px;font-size:13px;vertical-align:-9px;margin-right:8px}.vtc .lgm{width:14px;height:14px;vertical-align:-3px;margin-right:4px}.lgh .lgm.big{width:40px;height:40px}
+/* etapas maiores e com efeito de vidro */
+.fase{position:relative;overflow:hidden;background:linear-gradient(160deg,light-dark(rgb(255 255 255/.6),rgb(46 26 30/.6)),light-dark(rgb(244 234 234/.4),rgb(30 18 20/.4)));border:1px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.08));box-shadow:0 14px 34px -22px rgb(102 9 9/.45),inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.06));gap:12px;padding:14px}
+.fase::before{content:'';position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgb(200 11 10/.2),transparent 70%);pointer-events:none}
+.fase::after{content:'';position:absolute;bottom:-110px;left:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgb(142 17 16/.12),transparent 70%);pointer-events:none}
+.fase>*{position:relative;z-index:1}
+.stc{background:light-dark(rgb(255 255 255/.6),rgb(40 24 28/.55));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid light-dark(rgb(255 255 255/.85),rgb(255 255 255/.1));border-inline-start-width:5px;border-radius:18px;padding:16px 18px;gap:12px;box-shadow:0 14px 34px -22px rgb(102 9 9/.5),inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.06))}
+.stc .stt{display:flex;align-items:center;gap:14px}
+.stc .stt b{font-size:18px;line-height:1.25;letter-spacing:-.01em}
+.stc .stt .num,.stc.stdone summary .num,.stc.stnext summary .num{width:42px;height:42px;font-size:16px;border-width:2px;flex:none}
+.stc.cur{box-shadow:0 22px 44px -20px rgb(142 17 16/.6),0 0 0 2px rgb(200 11 10/.2),inset 0 1px 0 light-dark(rgb(255 255 255/.95),rgb(255 255 255/.06))}
+.stc.cur .stt .num{box-shadow:0 0 0 6px rgb(200 11 10/.12)}
+.stc.stdone{background:light-dark(rgb(240 249 243/.72),rgb(24 40 30/.55));border-color:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.08));padding:12px 16px}
+.stc.stnext{padding:12px 16px}
+.stc.stdone summary,.stc.stnext summary{gap:12px;min-height:44px}
+.stc.stdone summary b,.stc.stnext summary b{font-size:16px}
+.stc.stdone summary small,.stc.stnext summary small{font-size:12.5px}
+@media(max-width:600px){.stc{padding:14px}.stc .stt b{font-size:16.5px}.stc .stt .num,.stc.stdone summary .num,.stc.stnext summary .num{width:36px;height:36px;font-size:14px}}
+.ki.kil{position:relative;background:none!important;padding:0;overflow:visible}.ki.kil .lgm.big{width:44px;height:44px;border-radius:12px;margin:0;font-size:16px;vertical-align:0;box-shadow:0 4px 12px -6px rgb(102 9 9/.45),0 0 0 1px rgb(0 0 0/.06)}.ki.kil em{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgb(0 0 0/.18);color:var(--acc)}.ki.kil em svg{width:12px;height:12px}
+.ki.kil em{right:-9px;bottom:-9px;width:20px;height:20px}.ki.kil .lgm.big{font-size:18px}.dmd:has(.kil) small .lgm{display:none}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -1105,7 +1124,7 @@ function openDem(t){if(!t)return;const d=dItem(t);
 function demandasH(ms){lastMs=ms;
   const in7=addD(today,7),G=[['Atrasadas',t=>t.prazo&&t.prazo<today,'alert'],['Hoje',t=>t.prazo===today,'clock'],['Próximos 7 dias',t=>t.prazo>today&&t.prazo<=in7,'cal'],['Mais adiante',t=>t.prazo>in7,'cal'],['Sem prazo',t=>!t.prazo,'file']];
   const feitas=feitasHoje();
-  const body=ms.length?G.map(([g,fn,ii])=>{const it=ms.filter(fn);if(!it.length)return '';return `<div class="dgp"><h3 class="${ii==='alert'?'danger':''}">${ic(ii)} ${g}<span>${it.length}</span></h3>${it.map(t=>{const d=dItem(t);return `<div class="dmd dk t-${t.k}${g==='Atrasadas'?' late':''}" data-dm="${ms.indexOf(t)}" tabindex="0" role="button" aria-label="Ver demanda: ${esc(d.t)}"><span class="ki">${ic(d.i)}</span><div><i class="dty">${TYL[t.k]||''}</i><b>${semH(t.prazo)}${esc(d.t)}</b><small>${d.c}${t.prazo?' · '+prazoTag(t.prazo):''}</small></div><div class="btns">${d.a}</div></div>`}).join('')}</div>`}).join(''):ill('check',mtMode==='tudo'?'Nada sob sua responsabilidade':'Nada pendente com você agora',mtMode==='agora'?'Veja “Tudo que é meu” para as próximas etapas.':'');
+  const body=ms.length?G.map(([g,fn,ii])=>{const it=ms.filter(fn);if(!it.length)return '';return `<div class="dgp"><h3 class="${ii==='alert'?'danger':''}">${ic(ii)} ${g}<span>${it.length}</span></h3>${it.map(t=>{const d=dItem(t);return `<div class="dmd dk t-${t.k}${g==='Atrasadas'?' late':''}" data-dm="${ms.indexOf(t)}" tabindex="0" role="button" aria-label="Ver demanda: ${esc(d.t)}">${(()=>{const cid=(t.c&&t.c.clienteId)||(t.p&&t.p.clienteId)||(t.t&&t.t.clienteId)||(t.f&&t.f.clienteId)||(t.k==='ren'?t.id:'');return cid&&clientes[cid]?`<span class="ki kil">${lgM(cid,1)}<em>${ic(d.i)}</em></span>`:`<span class="ki">${ic(d.i)}</span>`})()}<div><i class="dty">${TYL[t.k]||''}</i><b>${semH(t.prazo)}${esc(d.t)}</b><small>${d.c}${t.prazo?' · '+prazoTag(t.prazo):''}</small></div><div class="btns">${d.a}</div></div>`}).join('')}</div>`}).join(''):ill('check',mtMode==='tudo'?'Nada sob sua responsabilidade':'Nada pendente com você agora',mtMode==='agora'?'Veja “Tudo que é meu” para as próximas etapas.':'');
   return body+(feitas.length?`<details class="feitas"><summary>${ic('check')} Concluídas hoje <span>${feitas.length}</span></summary>${feitas.map(f=>`<p>${esc(f)}</p>`).join('')}</details>`:'');
 }
 function minhas(all){
