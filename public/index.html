@@ -744,6 +744,8 @@ function dItem(t){const B=(a,l,p)=>`<button class="sm${p?' pri':''}" ${a}>${l}</
   case 'ren':return{i:'refresh',t:'Renovar contrato: '+t.c.nome,c:esc(brl(t.c.valor))+'/mês',a:B(`data-cli="${esc(t.id)}"`,'Abrir')+B(`data-renew="${esc(t.id)}"`,ic('check')+' Renovado',1)};
   default:return{i:'camera',t:t.j.servico+' · '+t.j.cliente,c:`Studio · ${esc(t.j.status)}`,a:B(`data-std="${esc(t.id)}"`,'Abrir')};}}
 const SEMFIN=EQ.filter(p=>p!=='Natasha'),FINV=['financeiro','folha'];
+/* telas escondidas por pessoa */
+const OCULTO={thais:['clientes']},vetado=h=>(OCULTO[norm(eu||'')]||[]).includes(h);
 /* Dois espaços: DUON Company e DUON Studio. Só calendário e finanças são compartilhados */
 const V_CO=['inicio','planejamento','campanhas','conteudos','biblioteca','ajustes','comercial','clientes','portal'],V_ST=['sinicio','studio','sportal'],V_SH=['calendario','financeiro','folha'];
 let esp=(()=>{try{return localStorage.getItem('duon-esp')||'company'}catch(e){return 'company'}})();
@@ -905,8 +907,8 @@ function openConvite(){if(window.DUON_FB)return openConviteFB();
 }
 function openSearch(){
   const P=[['inicio','Minhas tarefas'],['planejamento','Planejamento mensal'],['campanhas','Campanhas'],['conteudos','Conteúdos'],['biblioteca','Biblioteca'],['ajustes','Demandas'],['calendario','Calendário'],['studio','DUON Studio'],['comercial','Funil comercial'],['clientes','Clientes e contratos'],['folha','Equipe e ganhos'],['financeiro','Financeiro'],['portal','Portal do cliente']];
-  const it=[...P.filter(([h])=>podeFin()||!FINV.includes(h)).map(([h,t])=>({g:'Páginas',i:'grid',t,s:'',go:()=>{location.hash=h}})),
-   ...Object.entries(clientes).map(([id,c])=>({g:'Clientes',i:'users',t:c.nome,s:[c.segmento,c.status].filter(Boolean).join(' · '),go:()=>editCliente(id)})),
+  const it=[...P.filter(([h])=>(podeFin()||!FINV.includes(h))&&!vetado(h)).map(([h,t])=>({g:'Páginas',i:'grid',t,s:'',go:()=>{location.hash=h}})),
+   ...(vetado('clientes')?[]:Object.entries(clientes)).map(([id,c])=>({g:'Clientes',i:'users',t:c.nome,s:[c.segmento,c.status].filter(Boolean).join(' · '),go:()=>editCliente(id)})),
    ...Object.entries(camps).map(([id,c])=>({g:'Campanhas',i:'layers',t:c.titulo,s:nomeCli(c.clienteId),go:()=>{selCamp=id;if(view==='campanhas')render();else location.hash='campanhas'}})),
    ...Object.entries(pecas).map(([id,p])=>({g:'Conteúdos',i:'film',t:p.titulo,s:nomeCli(p.clienteId)+' · '+(p.status||''),go:()=>editPeca(id)})),
    ...Object.entries(tarefas).map(([id,t])=>({g:'Demandas',i:'tool',t:t.titulo,s:[t.tipo,t.responsavel,t.status].filter(Boolean).join(' · '),go:()=>editTarefa(id)})),
@@ -1022,7 +1024,7 @@ function render(){
   const a=document.activeElement;
   if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.dataset.live){pending=true;return}
   {const lk=travado();if(lk&&eu!==lk){eu=lk;try{localStorage.setItem('duon-eu',eu)}catch(e){}}if(!dono&&eu==='Natasha')eu='';}
-  if(!podeFin()&&FINV.includes(view)){view='inicio';try{history.replaceState(null,'','#inicio')}catch(e){}}
+  if((!podeFin()&&FINV.includes(view))||vetado(view)){view='inicio';try{history.replaceState(null,'','#inicio')}catch(e){}}
   const nm=eu?minhas(false).length:0,aj=Object.values(tarefas).filter(t=>t.status!=='Concluída').length;
   const nRes=Object.entries(pecas).filter(([id,p])=>respPeca(id,p)).length;
   const nL=Object.values(leads).filter(l=>!FECH.includes(l.etapa)).length;
@@ -1031,7 +1033,7 @@ function render(){
   const N=esp==='studio'?[['g','Estúdio'],['sinicio','Minhas tarefas',nm],['studio','Ensaios e agenda',nStd],['g','Cliente'],['sportal','Portal do cliente'],...SHN]
    :[['g','Operação'],['inicio','Minhas tarefas',nm],['planejamento','Planejamento mensal'],['campanhas','Campanhas',ativas().length],['conteudos','Conteúdos',nRes],['biblioteca','Biblioteca'],['ajustes','Demandas',aj],['g','Comercial'],['comercial','Funil comercial',nL],['clientes','Clientes e contratos'],['g','Cliente'],['portal','Portal do cliente'],...SHN];
   const NI={sinicio:'home',sportal:'eye',folha:'users',planejamento:'target',biblioteca:'folder',inicio:'home',campanhas:'layers',conteudos:'film',ajustes:'tool',calendario:'cal',studio:'camera',comercial:'trend',clientes:'users',financeiro:'dollar',portal:'eye'};
-  const NV=podeFin()?N:N.filter(([h])=>!FINV.includes(h));
+  const NV=(podeFin()?N:N.filter(([h])=>!FINV.includes(h))).filter(([h])=>!vetado(h));
   $('#nav').innerHTML=NV.map(([h,t,n])=>h==='g'?`<div class="grp">${t}</div>`:`<a href="#${h}" class="${view===h?'on':''}">${ic(NI[h])}<span>${t}</span>${n?`<em>${n}</em>`:''}</a>`).join('');
   $('#eubox').innerHTML=`<label style="color:inherit">Você é<select id="eusel"><option value="">Escolha…</option>${EQ.filter(p=>dono||p!=='Natasha').map(p=>`<option value="${esc(p)}"${p===eu?' selected':''}>${esc(p)} · ${esc(PAPEL[p])}</option>`).join('')}</select></label>`;
   if(travado())$('#eubox').innerHTML=`<div class="eulock"><small>Você é</small>${av(eu)}<b>${esc(eu)}</b><span>${esc(PAPEL[eu]||'')}</span></div>`;else $('#eusel').onchange=e=>setEu(e.target.value);
@@ -2397,6 +2399,7 @@ async function vClientes(){
   $$('[data-p]').forEach(b=>b.onclick=()=>{prevCli=b.dataset.p;location.hash='portal'});
 }
 function editCliente(id){
+  if(vetado('clientes')){toast('Clientes e contratos fica só com a Natasha');return}
   const c=id?clientes[id]:{};
   $('#modal').innerHTML=`<div class="drawer" id="dw"><form id="fm"><h2>${id?'Editar cliente':'Novo cliente'}</h2>
   <label>Nome<input name="nome" required value="${esc(c.nome||'')}"></label><label>Segmento<input name="segmento" value="${esc(c.segmento||'')}" placeholder="Ex.: Advocacia"></label>
