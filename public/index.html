@@ -2187,6 +2187,7 @@ function vFin(){
     <h3 class="fsh">Por cliente</h3>${(()=>{const bc={};mes.forEach(([,f])=>{if(f.tipo!=='Receita')return;const k=f.clienteId&&clientes[f.clienteId]?clientes[f.clienteId].nome:f.unidade==='Studio'?'Studio · avulsos':'Sem cliente';bc[k]=(bc[k]||0)+Number(f.valor||0)});const a=Object.entries(bc).sort((x,y)=>y[1]-x[1]);return a.length?bars(a,rec):ill('users','Sem ganhos no mês')})()}</section>
    <section class="box fsum d"><h2>${h2('send','Despesas')}<small><button class="sm" data-ft="pagar">Ver despesas ›</button></small></h2>
     <div class="fbig vd">− ${esc(brl(desp))}</div><p class="note">${esc(brl(despOk))} pago · ${esc(brl(Math.max(0,desp-despOk)))} a pagar</p><div class="bar"><i style="width:${desp?Math.round(100*despOk/desp):0}%"></i></div>
+    ${dono&&desp?`<div class="repg"><span>Repetir estas despesas até</span><select id="repdate">${[1,2,3,4,5,6].map(k=>{const d=new Date(finM.getFullYear(),finM.getMonth()+k,1);return `<option value="${ymOf(d)}"${ymOf(d)==='2027-03'||(k===3&&finM.getFullYear()*12+finM.getMonth()>=2026*12+11+3)?' selected':''}>${esc(cap(d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})))}</option>`}).join('')}</select><button class="sm" id="repd">${ic('cal')} Lançar</button></div>`:''}
     <h3 class="fsh">Por categoria</h3>${byC.length?`<div class="catg">${byC.map(([c,v])=>`<div class="catc"><span class="ki">${ic(CAT_IC[c]||'dollar')}</span><div><b>${esc(brl(v))}</b><small>${esc(c)}</small></div><em>${desp?Math.round(100*v/desp):0}%</em></div>`).join('')}</div>`:ill('dollar','Sem despesas no mês')}</section></div>`}`;
   $('#fp').onclick=()=>{finM.setMonth(finM.getMonth()-1);finMsg='';render()};
   $$('[data-ft]').forEach(b=>b.onclick=()=>{finTab=b.dataset.ft;fFil='';finSel.clear();render();window.scrollTo({top:0})});$('#fcfg').onclick=editFinCfg;bindFinTab();$('#fn').onclick=()=>{finM.setMonth(finM.getMonth()+1);finMsg='';render()};
@@ -2203,6 +2204,7 @@ function vFin(){
     for(const i of ids){const f=fin[i];if(AUTOID.test(i))await db.doc('fin/'+i).set({...f,removido:true,removidoEm:Date.now()});else await db.doc('fin/'+i).delete()}
     toast(`${ids.length} lançamento${ids.length===1?'':'s'} excluído${ids.length===1?'':'s'}`,'Desfazer',async()=>{for(const[i,f]of bk)await db.doc('fin/'+i).set(f)},'Financeiro')};
   $('#gm').onclick=gerarMes;
+  if($('#repd'))$('#repd').onclick=async()=>{const b=$('#repd'),ate=$('#repdate').value;b.disabled=true;try{const n=await repetirGanhos(ymOf(finM),ate,'Despesa');toast(`${n} despesas lançadas até ${cap(pd(ate+'-01').toLocaleDateString('pt-BR',{month:'long'}))}`)}catch(e){toast('Não foi possível lançar');b.disabled=false}};
   if($('#repg'))$('#repg').onclick=async()=>{const b=$('#repg'),ate=$('#repate').value;b.disabled=true;try{const n=await repetirGanhos(ymOf(finM),ate);toast(`${n} ganhos lançados até ${cap(pd(ate+'-01').toLocaleDateString('pt-BR',{month:'long'}))}`)}catch(e){toast('Não foi possível lançar');b.disabled=false}};
   $$('[data-fu]').forEach(b=>b.onclick=()=>{fU=b.dataset.fu;render()});$('#fcat').onchange=e=>{fCat=e.target.value;e.target.blur();render()};$('#fcli').onchange=e=>{fCli=e.target.value;e.target.blur();render()};if($('#fclr'))$('#fclr').onclick=()=>{fU=fCat=fCli='';render()};
   bindCommon();
@@ -2326,10 +2328,10 @@ async function autoStd(){if(!dono||!ok.s||!ok.f)return;for(const[sid,j]of Object
 async function autoMens(){if(!dono)return;const ym=today.slice(0,7);if(autoM===ym||!ok.c||!ok.f)return;autoM=ym;let n=0;
   try{for(const[cid,c]of Object.entries(clientes)){n+=await syncMens(cid,c,ym);for(const fid of Object.keys(fin))if(fid.startsWith('mens-'+cid+'-')&&fid.slice(-7)>ym)n+=await syncMens(cid,c,fid.slice(-7))}}catch(e){autoM=''}
   if(n)toast(`${n} mensalidade${n>1?'s':''} de ${cap(pd(ym+'-01').toLocaleDateString('pt-BR',{month:'long'}))} lançada${n>1?'s':''} no financeiro`)}
-async function repetirGanhos(src,ate){const L=Object.entries(fin).filter(([,f])=>!f.removido&&f.tipo==='Receita'&&String(f.venc||'').slice(0,7)===src);let n=0;
+async function repetirGanhos(src,ate,tipo){const L=Object.entries(fin).filter(([,f])=>!f.removido&&f.tipo===(tipo||'Receita')&&String(f.venc||'').slice(0,7)===src);let n=0;
   const[sy,sm]=src.split('-').map(Number);for(let k=1;k<=24;k++){const d=new Date(sy,sm-1+k,1),ym=ymOf(d);if(ym>ate)break;const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
     for(const[id,f]of L){const dia=Math.min(Number(String(f.venc).slice(8,10))||5,last),venc=ym+'-'+String(dia).padStart(2,'0');
-      const nid=id.startsWith('mens-')&&f.clienteId?'mens-'+f.clienteId+'-'+ym:'rep-'+id.replace(/-\d{4}-\d{2}$/,'')+'-'+ym;const old=finAll[nid];if(old&&(old.status==='Pago'||old.removido))continue;
+      const suf=/-\d{4}-\d{2}$/,nid=id.startsWith('mens-')&&f.clienteId?'mens-'+f.clienteId+'-'+ym:/^(rr|folha)-/.test(id)&&suf.test(id)?id.replace(suf,'-'+ym):f.rec?'rr-'+id+'-'+ym:'rep-'+id.replace(suf,'')+'-'+ym;const old=finAll[nid];if(old&&(old.status==='Pago'||old.removido))continue;
       await db.doc('fin/'+nid).set({...f,venc,status:'Pendente',pagoEm:'',forma:'',manual:true,repDe:id,criadoEm:old?old.criadoEm||Date.now():Date.now()});n++}}
   return n}
 async function gerarMes(){
