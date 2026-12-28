@@ -649,6 +649,10 @@ img,video{max-width:100%}
 .pext .list .meta{flex-wrap:wrap}
 @media(max-width:600px){.dtr{grid-template-columns:1fr 1fr}.dtr>span{grid-column:1/-1}.pti{padding:8px 10px}}
 
+.rsd{margin-bottom:16px}.rsk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:-2px 0 12px}.rsk>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.rsk b{font:800 26px/1.1 'Hanken Grotesk',sans-serif}.rsk span{font-size:12px;color:#6B5B5B}.rsk .bad b{color:#C80B0A}
+.rsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin-bottom:10px}.rspp{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}.rspp .av{grid-row:1/span 2}.rspp span{color:#6B5B5B;font-size:12px}.rsd .ptst{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.rspp em{font-style:normal}.rspp em.ok{color:#2f8a5b}.rspp em.bad{color:#C80B0A;font-weight:700}
+.rsh{border-top:1px solid var(--line);padding:6px 0}.rsh summary{cursor:pointer;font-size:13.5px;font-weight:600}.rsh pre{white-space:pre-wrap;font:13px/1.5 inherit;margin:6px 0 0;color:#4A3F3F}
+@media(max-width:700px){.rsk{grid-template-columns:repeat(3,minmax(0,1fr))}.rsk b{font-size:22px}}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -733,7 +737,7 @@ const chips=arr=>`<div class="chips">${arr.map(p=>`<span class="chip${p===eu?' m
 const opts=(arr,v)=>arr.map(x=>Array.isArray(x)?`<option value="${esc(x[0])}"${x[0]===v?' selected':''}>${esc(x[1])}</option>`:`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 
 let db,user,assets,team=false,me=null,view='inicio',selCamp='',eu='';
-let dono=false,rotina={},lembA='',capas={},finAll={},cfgDb={},ganhos={},folha={},uber={},caps={},studio={},fin={},leads={},clientes={},camps={},pecas={},tarefas={},resp={},rsubs={},ok={};
+let dono=false,rotina={},lembA='',snapEm=0,capas={},finAll={},cfgDb={},ganhos={},folha={},uber={},caps={},studio={},fin={},leads={},clientes={},camps={},pecas={},tarefas={},resp={},rsubs={},ok={};
 let filt={c:'',q:''},prevCli='',ptab='',calM=new Date(),calSteps=true,pending=false;calM.setDate(1);
 let pItems={},pCamps={},pResp={},pNome='';
 try{eu=localStorage.getItem('duon-eu')||''}catch(e){}
@@ -1151,7 +1155,7 @@ function vInicio(){
   ${window.DUON_FB&&dono&&ok.c&&!Object.keys(clientes).length?`<section class="box impb"><h2>${h2('download','Traga os dados do sistema antigo')}</h2><p>O banco de dados ainda está vazio. Escolha o arquivo <b>duon-dados-2026-12-22.json</b> que o Claude enviou no chat para trazer clientes, campanhas, financeiro, salários e Ubers.</p><label class="sm btn imp pri">${ic('download')} Escolher arquivo de dados<input type="file" id="impf2" accept=".json,application/json" hidden></label><p class="note" id="impn2"></p></section>`:''}
   ${dono?pagarEquipeH():''}
   ${temUber()?meusUbersH():''}
-  ${pautaH()}
+  ${dono||eu==='Natasha'?resumoBoxH():''}${pautaH()}
   <section class="box mt" id="md"><h2>${h2('check','Minhas demandas')}<small>${eu?`<span class="seg sm2">${[['agora','Agora'],['tudo','Tudo que é meu']].map(([k,t])=>`<button class="${mtMode===k?'on':''}" data-mt="${k}">${t}</button>`).join('')}</span> <button class="sm pri" id="nmd">+ Demanda</button>`:''}</small></h2>
    ${!eu?`<p class="note">Quem é você? Escolha para ver o que está com você.</p><div class="btns">${EQ.filter(p=>dono||p!=='Natasha').map(p=>`<button class="sm" data-eu="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:demandasH(ms)}
   </section>
@@ -1178,7 +1182,7 @@ function vInicio(){
   if($('#kx'))$('#kx').onclick=()=>{kOpen='';render()};
   $$('[data-w]').forEach(b=>b.onclick=()=>{kWho=b.dataset.w;render()});
   $$('[data-eu]').forEach(b=>b.onclick=()=>setEu(b.dataset.eu));
-  bindPauta();
+  bindPauta();setTimeout(snapResumo,2500);
 }
 /* início do Studio */
 function vSInicio(){
@@ -1915,7 +1919,7 @@ function pautaH(){const am=addD(today,1),hj=diaItens(today),ama=diaItens(am),hr=
    <details class="pam"${hr>=17&&!ca?' open':''}><summary><b>${ic('cal')} Amanhã</b><span class="note">${ama.length} ${ama.length===1?'item':'itens'}</span>${ca?`<span class="tag ok">confirmado por ${esc(ca.por)}</span>`:hr>=17?'<span class="tag adj">confirmar hoje</span>':''}</summary>
     <div class="ptl">${ama.length?ama.map(row).join(''):'<p class="note">Nada marcado para amanhã.</p>'}</div>
     ${!ca&&souT?`<div class="btns" style="margin-top:8px"><button type="button" class="sm pri" id="cfamanha">${ic('check')} Confirmar os compromissos de amanhã</button></div>`:''}</details>
-   ${dono||eu==='Natasha'?execH():''}</section>`}
+   </section>`}
 function execH(){const L=porPessoa().filter(x=>x.feitas||x.late||x.hoje),tv=travadas();
   return `<details class="pam"><summary><b>${ic('activity')} Execução do dia por pessoa</b>${tv.length?`<span class="tag late">${tv.length} travada${tv.length>1?'s':''}</span>`:''}</summary><div class="scroll"><table class="mtt"><thead><tr><th>Pessoa</th><th>Feitas hoje</th><th>Para hoje</th><th>Atrasadas</th></tr></thead><tbody>${L.map(x=>`<tr><td style="text-align:left">${av(x.p)} ${esc(x.p)}</td><td>${x.feitas}</td><td>${x.hoje}</td><td class="${x.late?'danger':''}">${x.late}</td></tr>`).join('')||'<tr><td colspan="4">Nada registrado hoje.</td></tr>'}</tbody></table></div>
    ${tv.length?`<p class="note ptw">${ic('alert')} <span>Em ajuste há mais de 2 dias: ${tv.map(([,p])=>esc(nomeCli(p.clienteId)+' · '+p.titulo)).join('; ')}</span></p>`:''}</details>`}
@@ -1933,6 +1937,22 @@ function bindPauta(){
   if($('#dist'))$('#dist').onclick=distribuir;
   $$('[data-pref]').forEach(b=>b.onclick=()=>{const[r,id]=b.dataset.pref.split('|');if(r==='cap')editCap(id);else if(r==='std')editStudio(id);else if(r==='peca')editPeca(id);else if(r==='tar')editTarefa(id);else{selCamp=id;location.hash='campanhas'}});
   const am=addD(today,1);if(eu===GERENTE&&ok.r&&new Date().getHours()>=17&&!rotina['amanha-'+am]&&lembA!==am){lembA=am;toast('Hora de confirmar os compromissos de amanhã','Ver',()=>{const d=$('#pauta .pam');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}},'Rotina')}}
+
+/* resumo do dia: calculado pelo próprio sistema (vale em qualquer aparelho) e guardado por dia */
+function resumoBoxH(){const L=porPessoa(),am=addD(today,1),ama=diaItens(am),par=paradas(),tv=travadas(),cp=rotina['pauta-'+today],cd=rotina['dist-'+today],ca=rotina['amanha-'+am];
+  const tot=L.reduce((a,x)=>({f:a.f+x.feitas,h:a.h+x.hoje,l:a.l+x.late}),{f:0,h:0,l:0}),A=L.filter(x=>x.feitas||x.late||x.hoje);
+  const hist=Object.entries(rotina).filter(([k,x])=>k.startsWith('resumo-')&&k!=='resumo-'+today&&x&&x.texto).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
+  const ok1=(v,t,n)=>`<span class="tag ${v?'ok':''}">${ic(v?'check':'clock')} ${v?esc(t)+' · '+esc(v.por||'')+' '+esc(hhmm(v.em)):esc(n)}</span>`;
+  return `<section class="box rsd"><h2>${h2('activity','Resumo do dia')}<small>atualizado ${esc(hhmm(Date.now()))}</small></h2>
+   <div class="rsk"><div><b>${tot.f}</b><span>feitas hoje</span></div><div><b>${tot.h}</b><span>para hoje</span></div><div class="${tot.l?'bad':''}"><b>${tot.l}</b><span>atrasadas</span></div><div class="${tv.length+par.length?'bad':''}"><b>${tv.length+par.length}</b><span>travadas</span></div><div><b>${ama.length}</b><span>amanhã</span></div></div>
+   <div class="rsp">${A.length?A.map(x=>`<div class="rspp">${av(x.p)}<b>${esc(x.p)}</b><span><em class="ok">${x.feitas} feita${x.feitas===1?'':'s'}</em> · ${x.hoje} hoje · <em class="${x.late?'bad':''}">${x.late} atrasada${x.late===1?'':'s'}</em></span></div>`).join(''):'<p class="note">Nada registrado hoje ainda.</p>'}</div>
+   <div class="ptst">${ok1(cp,'Pauta confirmada','Pauta não confirmada')}${ok1(cd,'Dia distribuído','Dia não distribuído')}${ok1(ca,'Amanhã confirmado','Amanhã não confirmado')}</div>
+   ${tv.length?`<p class="note ptw">${ic('alert')} <span>Em ajuste há mais de 2 dias: ${tv.map(([,p])=>esc(nomeCli(p.clienteId)+' · '+p.titulo)).join('; ')}</span></p>`:''}
+   ${par.length?`<p class="note ptw">${ic('alert')} <span>Esperando aprovação do cliente há mais de 2 dias: ${par.map(([,p])=>esc(nomeCli(p.clienteId)+' · '+p.titulo)).join('; ')}</span></p>`:''}
+   ${hist.length?`<details class="pam"><summary><b>${ic('cal')} Dias anteriores</b><span class="note">${hist.length}</span></summary>${hist.map(([k,x])=>`<details class="rsh"><summary>${esc(cap(pd(k.slice(7)).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'})))}</summary><pre>${esc(x.texto)}</pre></details>`).join('')}</details>`:''}
+  </section>`}
+async function snapResumo(){if(!team||!eu||!ok.r||!ok.t||!ok.p||!ok.k)return;const k='resumo-'+today,x=rotina[k];if(Date.now()-snapEm<6e5||(x&&Date.now()-(x.em||0)<6e5))return;snapEm=Date.now();
+  try{await db.doc('rotina/'+k).set({texto:resumoTxt(),pessoas:porPessoa().map(({p,feitas,hoje,late})=>({p,feitas,hoje,late})),em:Date.now(),por:eu})}catch(e){}}
 function resumoTxt(){const L=porPessoa().filter(x=>x.feitas||x.late||x.hoje),am=diaItens(addD(today,1)),par=paradas(),tv=travadas();
   return [`Resumo DUON · ${fd(today)}`,'',...(L.length?L.map(x=>`${x.p}: ${x.feitas} feita${x.feitas===1?'':'s'}, ${x.hoje} para hoje, ${x.late} atrasada${x.late===1?'':'s'}`):['Nada registrado hoje.']),
     '',`Amanhã: ${am.length} compromisso${am.length===1?'':'s'}${am.length?' ('+am.slice(0,6).map(x=>x.t).join('; ')+')':''}${rotina['amanha-'+addD(today,1)]?' · confirmado':' · ainda não confirmado'}`,
