@@ -176,6 +176,7 @@ button.fcard{padding:0;border-radius:12px;text-align:start;font-weight:400;min-h
 .igty{position:absolute;top:8px;right:8px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
 .igb{position:absolute;left:6px;bottom:6px;right:6px;background:rgb(20 4 8/.72);color:#fff;border-radius:8px;padding:4px 6px;font-size:11px;font-weight:600;display:flex;gap:4px;align-items:center;justify-content:center}.igb .ic{width:12px;height:12px}
 .igt:hover{filter:brightness(.92)}
+.artl{display:grid;gap:8px;max-height:52vh;overflow:auto;margin:4px 0}.artl>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}.artl img{width:44px;height:55px;object-fit:cover;border-radius:6px;background:#efe7ea}.artl label{margin:0;font-size:12.5px}
 .iglab{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:12px}.iglab:first-child{margin-top:0}.iglab span{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:6px 4px;border-radius:6px;background:color-mix(in srgb,var(--acc) 9%,transparent);color:var(--acc);font:700 12px/1.2 var(--sans)}.iglab .ic{width:13px;height:13px;flex:none}
 .hero.studio{background:radial-gradient(700px 260px at 90% -30%,rgb(194 84 111/.35),transparent 60%),linear-gradient(120deg,#0f0b0c 0%,#1e1215 60%,#3a0a14 100%)}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:#E6DEDE;margin-bottom:8px}
@@ -1269,7 +1270,7 @@ function vCamp(id){
   </div>
   <div class="ctp" data-ctp="conteudos"${campTab!=='conteudos'?' hidden':''}><div class="cols cgrid" style="grid-template-columns:minmax(0,1.5fr) minmax(min(320px,100%),1fr);margin-top:16px">
    <div style="display:grid;gap:16px;align-content:start">
-    <section class="box"><h2>${h2('film','Peças')}<small><button class="sm" id="vfeed">${ic('grid')} Prévia do feed</button> <button class="sm" id="np">+ Peça</button></small></h2>${ps.length?`<div class="pgal">${ps.map(([pid,p])=>{const t=thumbOf(p.arquivos),r=respPeca(pid,p);return `<button class="pg st-${norm(p.status).replace(/[^a-z]/g,'')}" data-peca="${esc(pid)}"><span class="pgt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic(TIPO_IC(p.tipo))}<span class="pgs">${esc(p.status)}</span>${r?`<span class="pgr ${r.decisao==='aprovado'?'ok':'adj'}">${ic(r.decisao==='aprovado'?'check':'tool')}</span>`:''}</span><span class="pgb"><b>${esc(p.titulo)}</b><small>${ic(TIPO_IC(p.tipo))} ${p.publicacao?esc(fd(p.publicacao))+(p.hora?' · '+esc(p.hora):''):'sem data'}</small></span></button>`}).join('')}</div>`:ill('film','Nenhuma peça ainda','Cadastre os vídeos e cards desta campanha ou crie as peças do contrato.')}</section>
+    <section class="box"><h2>${h2('film','Peças')}<small><button class="sm" id="vfeed">${ic('grid')} Prévia do feed</button> ${assets&&ps.length?`<button class="sm" id="vartes">${ic('image')} Enviar artes</button> `:''}<button class="sm" id="np">+ Peça</button></small></h2>${ps.length?`<div class="pgal">${ps.map(([pid,p])=>{const t=thumbOf(p.arquivos),r=respPeca(pid,p);return `<button class="pg st-${norm(p.status).replace(/[^a-z]/g,'')}" data-peca="${esc(pid)}"><span class="pgt"${t?` style="background-image:url('${esc(t)}')"`:''}>${t?'':ic(TIPO_IC(p.tipo))}<span class="pgs">${esc(p.status)}</span>${r?`<span class="pgr ${r.decisao==='aprovado'?'ok':'adj'}">${ic(r.decisao==='aprovado'?'check':'tool')}</span>`:''}</span><span class="pgb"><b>${esc(p.titulo)}</b><small>${ic(TIPO_IC(p.tipo))} ${p.publicacao?esc(fd(p.publicacao))+(p.hora?' · '+esc(p.hora):''):'sem data'}</small></span></button>`}).join('')}</div>`:ill('film','Nenhuma peça ainda','Cadastre os vídeos e cards desta campanha ou crie as peças do contrato.')}</section>
     <section class="box camp-lib"><h2>${h2('camera','Captações e materiais')}<small>${cs.n?`<span class="capn${cs.ok===cs.n?' ok':''}">${cs.ok} de ${cs.n} preenchida${cs.n>1?'s':''}</span> `:''}<button class="sm" id="ncap">${cs.n?'+ Extra':'+ Captação'}</button></small></h2>
      ${cs.n||cs.extras.length?`<div class="libg">${cs.slots.map((x,i)=>capCard(c,x,i+1)).join('')}${cs.extras.map(x=>capCard(c,x,0,cs.n)).join('')}</div>`:'<p class="note">Este cliente não tem captações no contrato. Para os espaços aparecerem prontos, informe a quantidade em Clientes → Editar → Captações.</p>'}
      <div class="pdfrow"><span class="ki">${ic('file')}</span><div><b>PDF geral</b><small>${c.pdf&&furl(c.pdf)?`<a href="${esc(furl(c.pdf))}" target="_blank" rel="noopener">${esc(c.pdf.nome)}</a>`:'Ainda não enviado · o cliente baixa no portal'}</small></div>${assets?`<label class="lk">${ic('download')} ${c.pdf?'Trocar':'Enviar'}<input type="file" id="pdfup" accept="application/pdf" hidden></label>`:''}</div><p class="note" id="pdfst"></p></section>
@@ -1295,6 +1296,7 @@ function vCamp(id){
   $$('[data-capm]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.capm),x=capSlots(id,c,capsDe(id)).slots[i-1];editCap(x?x[0]:null,{cota:i,clienteId:c.clienteId,campanhaId:id,titulo:(c.capTemas||[])[i-1]||'Captação '+i,data:''})});
   $$('[data-capd]').forEach(inp=>inp.onchange=async()=>{if(!inp.value)return;inp.disabled=true;try{await setCapData(id,Number(inp.dataset.capd),inp.value);toast('Data da captação salva: '+fd(inp.value))}catch(e){toast('Não foi possível salvar a data');inp.disabled=false}});
   $$('[data-cok]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await toggleCap(id,b.dataset.cok);setTimeout(()=>fecharEtapas(id).catch(()=>{}),400)}catch(e){toast('Não foi possível salvar');b.disabled=false}});
+  if($('#vartes'))$('#vartes').onclick=()=>enviarArtes(id);
   $('#vfeed').onclick=()=>{filt.c=c.clienteId;contView='feed';location.hash='conteudos'};
   if($('#envrots'))$('#envrots').onclick=async()=>{const b=$('#envrots');b.disabled=true;let n=0;for(const[pid,p]of Object.entries(pecas))if(p.campanhaId===id&&!(p.ok||{}).roteiro&&p.status!=='Postado'){await savePeca(pid,{...p,ok:{...(p.ok||{}),roteiro:{por:eu,em:today}}});n++}const u=uidOf(c.clienteId);toast(u?`${n} ${n>1?'itens enviados':'item enviado'} para ${nomeCli(c.clienteId)} aprovar`:`${n} ${n>1?'itens prontos':'item pronto'} · o cliente ainda não tem acesso ao portal`)};
   if($('#envtemas'))$('#envtemas').onclick=async()=>{const b=$('#envtemas');b.disabled=true;let n=0;for(const[pid,p]of Object.entries(pecas))if(p.campanhaId===id&&(p.tema||p.titulo||'')&&!p.temaEnviado){await savePeca(pid,{...p,temaEnviado:today});n++}const u=uidOf(c.clienteId);toast(u?`${n} tema${n>1?'s':''} enviado${n>1?'s':''} para ${nomeCli(c.clienteId)} confirmar`:`${n} tema${n>1?'s':''} pronto${n>1?'s':''} · o cliente ainda não tem acesso ao portal`)};
@@ -1580,6 +1582,38 @@ function editPeca(id,pre){
   $('#fm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const cid=f.get('campanhaId');
     const n={...p,titulo:f.get('titulo').trim(),campanhaId:cid,clienteId:camps[cid]?camps[cid].clienteId:'',tipo:f.get('tipo'),status:f.get('status'),publicacao:f.get('publicacao'),hora:f.get('hora'),tema:String(f.get('tema')||'').trim(),canva:(()=>{const u=String(f.get('canva')||'').trim();return /^https:\/\/([a-z0-9-]+\.)*canva\.(com|link)\//i.test(u)?u:''})(),roteiro:f.get('roteiro'),legenda:f.get('legenda'),visivel:!!f.get('visivel'),arquivos:arq};
     try{await savePeca(id,n);close()}catch(er){$('#ferr').textContent='Não foi possível salvar ('+esc(er&&er.code)+').'}};
+}
+/* envio das artes em lote: o número do arquivo (página do Canva) indica a peça pelo link #página salvo na ficha */
+const arteNum=n=>{const m=String(n).split('/').pop().replace(/\.[^.]+$/,'').replace(/\s*\(\d+\)\s*$/,'').match(/(\d+)\D*$/);return m?Number(m[1]):0};
+function arteMapa(L){
+  const com=L.map(([id,p])=>{const m=String(p.canva||'').match(/\/design\/([^/]+)\/.*#(\d+)$/);return m?{id,d:m[1],n:Number(m[2]),car:entOf(p.tipo)==='carrosseis'}:null}).filter(Boolean).sort((a,b)=>a.n-b.n),M={};
+  com.forEach(x=>{const px=com.find(y=>y.d===x.d&&y.n>x.n),ate=x.car?Math.min(px?px.n-1:x.n+9,x.n+19):x.n;for(let i=x.n;i<=ate;i++)if(!M[i])M[i]=x.id});return M}
+async function abrirZip(file){
+  const b=new Uint8Array(await file.arrayBuffer()),v=new DataView(b.buffer),out=[];let e=b.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Não consegui abrir o arquivo ZIP.');
+  let o=v.getUint32(e+16,true);const q=v.getUint16(e+10,true),TP={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+  for(let i=0;i<q;i++){const met=v.getUint16(o+10,true),cs=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),xl=v.getUint16(o+30,true),kl=v.getUint16(o+32,true),lo=v.getUint32(o+42,true),nome=new TextDecoder().decode(b.subarray(o+46,o+46+nl)).split('/').pop(),tp=TP[nome.split('.').pop().toLowerCase()];
+    if(tp&&!nome.startsWith('.')){const st=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let bl=new Blob([b.subarray(st,st+cs)]);if(met===8)bl=await new Response(bl.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();out.push(new File([bl],nome,{type:tp}))}
+    o+=46+nl+xl+kl}
+  return out}
+function enviarArtes(cid){
+  const L=Object.entries(pecas).filter(([,p])=>p.campanhaId===cid).sort((a,b)=>String(a[1].publicacao||'9').localeCompare(String(b[1].publicacao||'9'))),M=arteMapa(L);let its=[];
+  $('#modal').innerHTML=`<div class="drawer" id="dw"><form id="fm"><h2>Enviar artes da campanha</h2><p class="note">Escolha todas as imagens de uma vez, ou o ZIP baixado do Canva. O número do arquivo é a página do Canva e indica a peça. Confira antes de enviar.</p>
+  <label>Imagens ou ZIP<input type="file" id="artf" multiple accept="image/*,.zip"></label><div class="artl" id="artl"></div>
+  <label class="chk"><input type="checkbox" id="artsub" checked> Substituir as imagens que já estiverem nas peças</label>
+  <p class="note" id="artst" role="status"></p><p class="note danger" id="ferr"></p><div class="acts"><button class="pri" id="artok" disabled>Enviar</button><button type="button" id="cx">Cancelar</button></div></form></div>`;
+  drawerBg();
+  const conta=()=>{const n=its.filter(x=>x.pid).length;$('#artok').disabled=!n;$('#artok').textContent=n?`Enviar ${n} image${n>1?'ns':'m'}`:'Enviar'};
+  $('#artf').onchange=async e=>{$('#ferr').textContent='';its.forEach(x=>URL.revokeObjectURL(x.u));its=[];
+    try{for(const f of [...e.target.files]){const fs=/\.zip$/i.test(f.name)?await abrirZip(f):/^image\//.test(f.type)?[f]:[];fs.forEach(g=>{const n=arteNum(g.name);its.push({f:g,n,pid:M[n]||'',u:URL.createObjectURL(g)})})}}catch(er){$('#ferr').textContent=(er&&er.message)||'Não consegui ler os arquivos.'}
+    its.sort((a,b)=>a.n-b.n);
+    $('#artl').innerHTML=its.map((x,i)=>`<div><img src="${x.u}" alt=""><label>${esc(x.f.name)}<select data-art="${i}"><option value="">Não enviar</option>${L.map(([k,p])=>`<option value="${esc(k)}"${x.pid===k?' selected':''}>${esc(TYS(p.tipo))} · ${esc(p.titulo)}</option>`).join('')}</select></label></div>`).join('');
+    $$('[data-art]').forEach(s=>s.onchange=()=>{its[+s.dataset.art].pid=s.value;conta()});conta()};
+  $('#fm').onsubmit=async ev=>{ev.preventDefault();const vai=its.filter(x=>x.pid),sub=$('#artsub').checked,ids=[...new Set(vai.map(x=>x.pid))];if(!vai.length)return;
+    $('#artok').disabled=true;$('#artf').disabled=true;$('#ferr').textContent='';let n=0;
+    try{for(const pid of ids){const nov=[];for(const x of vai.filter(y=>y.pid===pid)){$('#artst').textContent=`Enviando ${++n} de ${vai.length}…`;const a=await assets.upload(x.f);nov.push({id:a.id,url:a.url,nome:x.f.name,tipo:a.contentType||x.f.type})}
+        const p=structuredClone(pecas[pid]),ant=p.arquivos||[];await savePeca(pid,{...p,arquivos:sub?[...nov,...ant.filter(f=>!isImg(f))]:[...ant,...nov]});its.forEach(x=>{if(x.pid===pid)x.pid=''})}
+      its.forEach(x=>URL.revokeObjectURL(x.u));close();toast(`${n} image${n>1?'ns enviadas':'m enviada'} para ${ids.length} peça${ids.length>1?'s':''}`)}
+    catch(er){$('#artst').textContent='';$('#ferr').textContent='O envio parou: '+((er&&er.message)||'falha na conexão')+' As peças já concluídas foram salvas.';$('#artf').disabled=false;$$('[data-art]').forEach(s=>s.value=its[+s.dataset.art].pid);conta()}};
 }
 async function savePeca(id,n){
   const old=id?pecas[id]:null;const nid=id||db.collection('pecas').doc().id;
