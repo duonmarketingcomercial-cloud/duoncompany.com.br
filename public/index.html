@@ -2253,7 +2253,7 @@ function finTabBody(all,ym){
     return `<div class="fhd ${Rr?'r':'d'}"><span class="ki">${ic(Rr?'download':'send')}</span><div><h2>${Rr?'Ganhos':'Despesas'}</h2><p>${Rr?'Tudo o que entra: mensalidades, avulsos, ensaios e outras receitas.':'Tudo o que sai: folha, Uber, ferramentas, anúncios, aluguel e outras contas.'}</p></div><button class="pri" id="fadd">+ ${Rr?'Ganho':'Despesa'}</button></div>
     <div class="kpis"><div class="kpi"><span class="ki">${ic(Rr?'download':'send')}</span><strong>${esc(brl(tm))}</strong><span>${Rr?'ganhos':'gastos totais'} de ${esc(mN.toLowerCase())} · ${esc(brl(okm))} ${Rr?'recebido':'pago'}</span><div class="bar" style="margin-top:8px"><i style="width:${tm?Math.round(100*okm/tm):0}%"></i></div></div>
      ${Rr?'':`<div class="kpi"><span class="ki">${ic('users')}</span><strong>${esc(brl(eqT))}</strong><span>salários e equipe em ${esc(mN.toLowerCase())}</span></div>`}
-     <div class="kpi"><span class="ki">${ic('clock')}</span><strong>${esc(brl(tot))}</strong><span>${Rr?'a receber':'a pagar'} no total</span></div>
+     ${Rr?'':`<div class="kpi"><span class="ki">${ic('clock')}</span><strong>${esc(brl(tot))}</strong><span>a pagar no total</span></div>`}
      <div class="kpi${venc?' alert':''}"><span class="ki">${ic('alert')}</span><strong>${esc(brl(venc))}</strong><span>vencido</span></div>
      ${Rr?`<div class="kpi"><span class="ki">${ic('cal')}</span><strong>${esc(brl(p.filter(([,f])=>f.venc>=today&&f.venc<=in7).reduce((t,[,f])=>t+ +f.valor,0)))}</strong><span>vence nos próximos 7 dias</span></div>`:''}</div>
     ${Rr?'':`<div class="cols" style="margin-bottom:16px">
