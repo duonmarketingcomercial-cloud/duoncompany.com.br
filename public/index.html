@@ -711,6 +711,12 @@ img,video{max-width:100%}
 .capnt{display:block;flex:1 1 100%;font-size:12px;margin-top:4px}
 .edd{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;font-size:12px;color:#6B5B5B;grid-column:2}.edd svg{width:13px;height:13px}.edd input{margin:0}.capd.late{border-color:#C80B0A;color:#C80B0A}
 input[type=date].yinc{border-color:#C9A227}
+.fcl{cursor:pointer;transition:transform .15s,box-shadow .15s}.fcl:hover{box-shadow:0 0 0 2px rgb(140 15 20/.25)}h2.fcl:hover{box-shadow:none;color:#8C0F14}.fca{font-style:normal;margin-left:auto;color:#B9A6A6;font-size:22px}.fcpo{display:block;text-align:left;font-size:13px;padding:0;margin:2px 0}
+.fch{gap:16px!important}.fchd{display:flex;gap:14px;align-items:center}.fchd .lgm.big{width:64px;height:64px;font-size:26px}.fchd h2{margin:0}.fck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fck button{border:0;background:var(--bg);border-radius:14px;padding:12px 8px;display:grid;gap:2px;cursor:pointer;text-align:center;font:inherit;color:inherit}.fck button:hover{background:#F3E6E6}.fck b{font-size:22px;color:#8C0F14}.fck small{font-size:11px;color:#6B5B5B}
+.fcc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.fcs{display:grid;gap:6px;scroll-margin-top:10px;border-radius:14px;transition:background .4s}.fcs.fl{background:#F9EDED}.fcs h3{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:15px}.fcs h3 em{font-style:normal;color:#8C7A7A;font-weight:500}.fcs h3 .sm{margin-left:auto}.fcs h3 svg,.fcr svg,.fcg svg{width:16px;height:16px}
+.fcr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #EEE3E3;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.fcr:hover{border-color:#8C0F14}.fcr>span:not(.tag){display:grid;flex:1;min-width:0}.fcr>.tag{flex:none}.fcr small{color:#6B5B5B;font-size:12px}.fcr>em{font-style:normal;color:#B9A6A6;font-size:20px}.fcg{margin:6px 0 0;font-size:12px;font-weight:600;color:#6B5B5B;display:flex;gap:6px;align-items:center}.fcg em{font-style:normal;font-weight:400}
+@media(max-width:560px){.fck{grid-template-columns:repeat(2,1fr)}}
+.cll{display:inline-flex;align-items:center;gap:6px;padding:0;text-align:left}.cnl:hover{text-decoration:underline}.pzg h3.fcl:hover,.pch.fcl:hover{box-shadow:none;opacity:.8}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -1091,11 +1097,11 @@ function openDem(t){if(!t)return;const d=dItem(t);
     body=TX('Notas',j.notas)+(t.k==='sst'?TX('Nota da etapa',t.x.obs):'')+(j.lightroom?`<div class="dtx"><h3>Galeria</h3><p><a href="${esc(j.lightroom)}" target="_blank" rel="noopener">Abrir galeria</a></p></div>`:'');
     acts=(t.k==='sst'?B(`data-sdone="${esc(t.id)}|${t.e.k}"`,ic('check')+' Concluir',1):'')+B(`data-std="${esc(t.id)}"`,'Abrir ensaio')}
   else if(t.k==='tarefa'){const x=t.t;
-    info=I('Prazo',pz)+I('Tipo',`<span class="tag ${x.tipo==='Ajuste'?'adj':''}">${esc(x.tipo==='Interna'?'Demanda interna':x.tipo)}</span>`)+I('Status',esc(x.status||''))+I('Responsável',esc(x.responsavel||''))+I('Cliente',x.clienteId?cliN(x.clienteId):'')+I('Campanha',x.campanhaId&&camps[x.campanhaId]?esc(camps[x.campanhaId].titulo):'')+I('Pedida por',esc(x.criadoPor||''));
+    info=I('Prazo',pz)+I('Tipo',`<span class="tag ${x.tipo==='Ajuste'?'adj':''}">${esc(x.tipo==='Interna'?'Demanda interna':x.tipo)}</span>`)+I('Status',esc(x.status||''))+I('Responsável',esc(x.responsavel||''))+I('Cliente',x.clienteId?cliL(x.clienteId):'')+I('Campanha',x.campanhaId&&camps[x.campanhaId]?esc(camps[x.campanhaId].titulo):'')+I('Pedida por',esc(x.criadoPor||''));
     body=TX('Descrição',x.descricao)||'<p class="note">Sem descrição.</p>';
     acts=B(`data-tdone="${esc(t.id)}"`,ic('check')+' Concluir',1)+B(`data-tar="${esc(t.id)}"`,'Editar')}
   else if(t.k==='leg'||t.k==='post'){const p=t.p;
-    info=I('Publicação',p.publicacao?esc(fd(p.publicacao))+(p.hora?' às '+esc(p.hora):''):'<span class="note">Sem data</span>')+I('Tipo',esc(p.tipo||''))+I('Cliente',cliN(p.clienteId))+I('Status',esc(p.status||''));
+    info=I('Publicação',p.publicacao?esc(fd(p.publicacao))+(p.hora?' às '+esc(p.hora):''):'<span class="note">Sem data</span>')+I('Tipo',esc(p.tipo||''))+I('Cliente',cliL(p.clienteId))+I('Status',esc(p.status||''));
     body=FL(p.arquivos)+TX('Roteiro',p.roteiro)+(t.k==='post'?TX('Legenda',p.legenda):'');
     acts=t.k==='leg'?B(`data-lg="${esc(t.id)}"`,ic('file')+' Escrever legenda',1)+B(`data-ag="theo-leg|${esc(t.id)}"`,ic('zap')+' Sugestão do Theo'):B(`data-posted="${esc(t.id)}"`,ic('check')+' Marcar como postado',1)+B(`data-peca="${esc(t.id)}"`,'Abrir peça')}
   else if(t.k==='lead'){const l=t.l;
@@ -1107,7 +1113,7 @@ function openDem(t){if(!t)return;const d=dItem(t);
     body=TX('Observação',f.obs);
     acts=B(`data-rec="${esc(t.id)}"`,ic('check')+' Recebido',1)+(f.clienteId?B(`data-cob="${esc(t.id)}"`,ic('send')+' Mensagem de cobrança'):'')+(podeFin()?B(`data-fin="${esc(t.id)}"`,'Abrir lançamento'):'')}
   else if(t.k==='ped'){const p=t.p;
-    info=I('Prazo da edição',pz)+I('Cliente',cliN(p.clienteId))+I('Campanha',esc(t.c.titulo))+I('Links',[p.canva?`<a href="${esc(p.canva)}" target="_blank" rel="noopener">Canva</a>`:'',p.dropbox?`<a href="${esc(p.dropbox)}" target="_blank" rel="noopener">Original no Dropbox</a>`:''].filter(Boolean).join(' · '))+I('Postagem',p.publicacao?esc(fd(p.publicacao)):'');
+    info=I('Prazo da edição',pz)+I('Cliente',cliL(p.clienteId))+I('Campanha',esc(t.c.titulo))+I('Links',[p.canva?`<a href="${esc(p.canva)}" target="_blank" rel="noopener">Canva</a>`:'',p.dropbox?`<a href="${esc(p.dropbox)}" target="_blank" rel="noopener">Original no Dropbox</a>`:''].filter(Boolean).join(' · '))+I('Postagem',p.publicacao?esc(fd(p.publicacao)):'');
     body=stfH(t.id,EDK[entOf(p.tipo)]||'edcards')+TX('Tema',p.tema)+TX('Roteiro / briefing',p.roteiro)+FL(p.arquivos)+(!p.tema&&!p.roteiro?'<p class="note">Sem tema nem roteiro ainda. Use “Abrir peça” para escrever.</p>':'');
     acts=B(`data-pedok="${esc(t.id)}"`,ic('check')+' Concluir edição',1)+B(`data-peca="${esc(t.id)}"`,'Abrir peça')}
   else if(t.k==='rb'){const f=t.f,r=f.reembolso;
@@ -1397,7 +1403,7 @@ function vCamp(id){
   const ent=ST(c,{k:'entrega'}),aprov=ps.filter(([,p])=>['Aprovado','Postado'].includes(p.status)).length,cl=clientes[c.clienteId]||{};
   const dEnt=ent.prazo?dd(today,ent.prazo):null;
   $('#main').innerHTML=`<header class="hero hk camp"><div><a href="#campanhas" id="back" class="backl">← Campanhas</a>
-   <div class="chd">${cliAv(c.clienteId,cl.nome,1)}<div><span class="cn">${esc(cl.nome||'Sem cliente')} · ${esc((PROCS[c.processo]||PROCS.conteudo).n)}</span><h1>${esc(c.titulo)}</h1></div></div>
+   <div class="chd">${c.clienteId&&clientes[c.clienteId]?`<span class="fcl" data-fcli="${esc(c.clienteId)}|" role="button" tabindex="0" title="Abrir ficha do cliente">${cliAv(c.clienteId,cl.nome,1)}</span>`:cliAv(c.clienteId,cl.nome,1)}<div><span class="cn">${c.clienteId&&clientes[c.clienteId]?`<span class="fcl cnl" data-fcli="${esc(c.clienteId)}|" role="button" tabindex="0">${esc(cl.nome)}</span>`:esc(cl.nome||'Sem cliente')} · ${esc((PROCS[c.processo]||PROCS.conteudo).n)}</span><h1>${esc(c.titulo)}</h1></div></div>
    <div class="hchips">${c.tema?`<span>${ic('target')} ${esc(c.tema)}</span>`:''}${c.inicio?`<span>${ic('cal')} ${esc(fd(c.inicio))}${c.fim?' → '+esc(fd(c.fim)):''}</span>`:''}${c.arquivada?'<span>Arquivada</span>':''}</div></div>
    <div class="hring"><span class="ring xl" style="--p:${pc}"><b>${pc}%</b></span><div><b>${n} de ${L.length}</b><small>etapas concluídas</small><button id="ec">Editar campanha</button>${dono?'<button id="xc" class="xcamp">Apagar</button>':''}</div></div></header>
   <div class="cstrip">
@@ -2083,7 +2089,7 @@ function vPrazos(){const all=prazosItens(),f=pzF,sit=x=>x.prazo?semC(x.prazo):'n
   $('#main').innerHTML=head('Demandas','Tudo o que tem prazo, de todos os clientes: etapas das campanhas, demandas, postagens e o DUON Studio. A Thaís acompanha e cobra por aqui.',null,'<button class="pri" id="nt">+ Nova demanda</button>')+ajSeg('prazos')+
   `<div class="pzk" role="group" aria-label="Filtrar por situação">${[['r','Atrasados'],['y','Hoje e amanhã'],['g','No prazo'],['n','Sem prazo']].map(([k,n])=>`<button type="button" data-pzs="${k}" class="${f.s===k?'on':''}" aria-pressed="${f.s===k}">${k==='n'?'<i class="sem n"></i>':semH(k==='r'?addD(today,-1):k==='y'?today:addD(today,5))}<b>${N(k)}</b> ${n}</button>`).join('')}</div>
   <div class="tools" style="margin-top:12px"><label>Pessoa<select id="pzp"><option value="">Todas</option>${opts(EQ,f.p)}</select></label><label>Cliente<select id="pzc"><option value="">Todos</option>${cls.map(([k,n])=>`<option value="${esc(k)}"${f.c===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${f.p||f.c||f.s?'<button type="button" class="sm" id="pzx">Limpar filtros</button>':''}</div>
-  ${grupos.length?grupos.map(([cl,l])=>`<section class="box pzg"><h3>${l[0].cid&&clientes[l[0].cid]?lgM(l[0].cid,1):l[0].cid==='_std'?'<i class="lgm big">S</i>':''}${esc(cl)} <em>${l.length} ${l.length===1?'item':'itens'}${l.some(x=>sit(x)==='r')?` · <b class="danger">${l.filter(x=>sit(x)==='r').length} atrasado${l.filter(x=>sit(x)==='r').length>1?'s':''}</b>`:''}</em></h3>${l.sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')).map(row).join('')}</section>`).join(''):ill('check','Nada com esses filtros','Tudo em dia por aqui.')}`;
+  ${grupos.length?grupos.map(([cl,l])=>`<section class="box pzg"><h3${l[0].cid&&clientes[l[0].cid]?` class="fcl" data-fcli="${esc(l[0].cid)}|demandas" role="button" tabindex="0" title="Abrir ficha do cliente"`:''}>${l[0].cid&&clientes[l[0].cid]?lgM(l[0].cid,1):l[0].cid==='_std'?'<i class="lgm big">S</i>':''}${esc(cl)} <em>${l.length} ${l.length===1?'item':'itens'}${l.some(x=>sit(x)==='r')?` · <b class="danger">${l.filter(x=>sit(x)==='r').length} atrasado${l.filter(x=>sit(x)==='r').length>1?'s':''}</b>`:''}</em></h3>${l.sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')).map(row).join('')}</section>`).join(''):ill('check','Nada com esses filtros','Tudo em dia por aqui.')}`;
   $('#nt').onclick=()=>editTarefa(null,{});
   $$('[data-pzs]').forEach(b=>b.onclick=()=>{pzF.s=pzF.s===b.dataset.pzs?'':b.dataset.pzs;render()});
   $('#pzp').onchange=e=>{pzF.p=e.target.value;e.target.blur();render()};$('#pzc').onchange=e=>{pzF.c=e.target.value;e.target.blur();render()};
@@ -2124,6 +2130,41 @@ function igPortal(D,id,r,live){const d=(D.items||{})[id];if(!d)return;const rr=r
   if($('#igJt'))$('#igJt').oninput=()=>{if(er())er().textContent=''};
   if($('#igS'))$('#igS').onclick=async()=>{const t=$('#igJt').value.trim();if(!t){er().textContent='Descreva o ajuste.';$('#igJt').focus();return}$('#igS').disabled=true;await answer(id,'ajuste',t);if(!er().textContent)close();else $('#igS').disabled=false}}
 
+function fichaCli(id,foco){const c=clientes[id];if(!c)return;
+  const ym=today.slice(0,7),cps=Object.entries(camps).filter(([,x])=>x.clienteId===id&&!x.arquivada).sort((a,b)=>String(b[1].inicio||'').localeCompare(String(a[1].inicio||''))),
+   at=cps.filter(([,x])=>prog(x)<EP(x).length),cpIds=new Set(cps.map(([k])=>k)),
+   cap=Object.entries(caps).filter(([,x])=>x.clienteId===id||cpIds.has(x.campanhaId)).sort((a,b)=>String(b[1].data||'').localeCompare(String(a[1].data||''))),
+   pcs=Object.entries(pecas).filter(([,p])=>p.clienteId===id||cpIds.has(p.campanhaId)),
+   atIds=new Set(at.map(([k])=>k)),pAt=pcs.filter(([,p])=>atIds.has(p.campanhaId)||String(p.data||'').slice(0,7)===ym),
+   grp={};pAt.forEach(([k,p])=>{const g=entOf(p.tipo||'')||'outros';(grp[g]=grp[g]||[]).push([k,p])});
+   const dem=Object.entries(tarefas).filter(([,t])=>t.clienteId===id&&!/Conclu|Feit/.test(t.status||'')).sort((a,b)=>String(a[1].prazo||'9').localeCompare(String(b[1].prazo||'9'))),
+   GN={videos:['play','Reels / vídeos'],cards:['grid','Cards'],carrosseis:['grid','Carrosséis'],stories:['image','Stories'],fotos:['camera','Fotos'],outros:['file','Outros']},
+   row=(a,ic0,t,sub,tag)=>`<button type="button" class="fcr" ${a}>${ic(ic0)}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${tag||''}<em>›</em></button>`,
+   sec=(k,ic0,t,n,body,add)=>`<section class="fcs" id="fc-${k}"><h3>${ic(ic0)} ${t} <em>${n}</em>${add||''}</h3>${body||'<p class="note">Nada por aqui ainda.</p>'}</section>`,
+   ent=c.entregaveis||{},st=c.status||'Ativo',r=renova(c);
+  $('#modal').innerHTML=`<div class="drawer" id="dw"><div class="fch"><button type="button" class="x" id="cx" aria-label="Fechar">×</button>
+   <div class="fchd">${lgM(id,1)}<div><h2>${esc(c.nome)}</h2><p class="note">${[c.segmento,c.contato].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+   <div class="fck"><button type="button" data-fgo="campanhas"><b>${at.length}</b><small>campanha${at.length===1?'':'s'} ativa${at.length===1?'':'s'}</small></button><button type="button" data-fgo="captacoes"><b>${cap.filter(([,x])=>String(x.data||'').slice(0,7)===ym).length}${ent.captacoes?'/'+ent.captacoes:''}</b><small>captações este mês</small></button><button type="button" data-fgo="conteudos"><b>${pAt.length}</b><small>conteúdos em produção</small></button><button type="button" data-fgo="demandas"><b>${dem.length}</b><small>demandas abertas</small></button></div>
+   <div class="fcc"><span class="tag ${st==='Ativo'?'ok':st==='Pausado'?'adj':''}">${esc(st)}</span>${vetado('valores')?'':c.valor?`<b>${esc(brl(c.valor))}<small>/mês</small></b>`:'<button type="button" class="lk" data-fed>Cadastrar valor do contrato</button>'}${r?`<span class="note">Renova ${esc(fd(r))}</span>`:''}${c.venc?`<span class="note">Vence dia ${esc(c.venc)}</span>`:''}<button type="button" class="lk" data-fpo>${c.uid?'Portal com acesso · ver':'Portal sem acesso · vincular'}</button></div>
+   ${sec('campanhas','flag','Campanhas',cps.length,cps.map(([k,x])=>row(`data-fcamp="${esc(k)}"`,'flag',x.nome||x.titulo||'Campanha',[x.inicio&&x.fim?fd(x.inicio)+' a '+fd(x.fim):'',prog(x)>=EP(x).length?'Concluída':'Etapa: '+((atual(x)||{}).n||'')].filter(Boolean).join(' · '),atIds.has(k)?'<span class="tag ok">Ativa</span>':'')).join(''),`<button type="button" class="sm" data-fnc>+ Campanha</button>`)}
+   ${sec('captacoes','camera','Captações',cap.length,cap.slice(0,12).map(([k,x])=>row(`data-fcap="${esc(k)}"`,'camera',x.titulo||'Captação',[x.data?fd(x.data):'Data a definir',x.local||'',(x.materiais||[]).length?(x.materiais.length+' materiais'):''].filter(Boolean).join(' · '))).join(''))}
+   ${sec('conteudos','play','Conteúdos em produção',pAt.length,Object.entries(grp).map(([g,L])=>`<p class="fcg">${ic(GN[g][0])} ${GN[g][1]} <em>${L.length}${ent[g]?' de '+ent[g]+' no contrato':''}</em></p>`+L.map(([k,p])=>row(`data-figv="${esc(k)}"`,GN[g][0],p.titulo||p.tipo||'Conteúdo',[p.tipo,p.data?'Post '+fd(p.data):''].filter(Boolean).join(' · '),`<span class="tag">${esc(p.status||'')}</span>`)).join('')).join(''))}
+   ${sec('demandas','check','Demandas abertas',dem.length,dem.map(([k,t])=>row(`data-fdem="${esc(k)}"`,'check',t.titulo||t.tipo||'Demanda',[t.tipo,t.responsavel,t.prazo?'até '+fd(t.prazo):''].filter(Boolean).join(' · '),t.prazo&&t.prazo<today?'<span class="tag late">Atrasada</span>':'')).join(''))}
+   <div class="btns"><button type="button" class="sm" data-fed>Editar cliente</button><button type="button" class="sm" data-fpv>Ver portal</button></div></div></div>`;
+  drawerBg();
+  const go=k=>{const e=$('#fc-'+k);if(e){e.scrollIntoView({block:'start'});e.classList.add('fl');setTimeout(()=>e.classList.remove('fl'),1200)}};
+  $$('[data-fgo]').forEach(b=>b.onclick=()=>go(b.dataset.fgo));
+  $$('[data-fcamp]').forEach(b=>b.onclick=()=>{close();selCamp=b.dataset.fcamp;if(view==='campanhas')render();else location.hash='campanhas'});
+  $$('[data-fcap]').forEach(b=>b.onclick=()=>{close();editCap(b.dataset.fcap)});
+  $$('[data-figv]').forEach(b=>b.onclick=()=>{close();igTeam(b.dataset.figv)});
+  $$('[data-fdem]').forEach(b=>b.onclick=()=>{const k=b.dataset.fdem;close();openDem({k:'tarefa',id:k,t:tarefas[k],prazo:tarefas[k].prazo||''})});
+  $$('[data-fed]').forEach(b=>b.onclick=()=>{close();editCliente(id)});
+  $$('[data-fpo]').forEach(b=>b.onclick=()=>{close();if(c.uid){prevCli=id;location.hash='portal'}else vincular(id)});
+  $$('[data-fpv]').forEach(b=>b.onclick=()=>{close();prevCli=id;location.hash='portal'});
+  $$('[data-fnc]').forEach(b=>b.onclick=()=>{close();filt.c=id;editCamp(null)});
+  if(foco)setTimeout(()=>go(foco),60)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fcli]');if(!b)return;ev.preventDefault();ev.stopPropagation();const[id,f]=b.dataset.fcli.split('|');fichaCli(id,f)});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const b=ev.target.closest&&ev.target.closest('[data-fcli][role=button]');if(b){ev.preventDefault();b.click()}});
 let ajF='',ajV='',pzF={p:'',c:'',s:''};
 function vAjustes(){
   if((ajV||(eu===GERENTE||dono?'prazos':'quadro'))==='prazos')return vPrazos();
@@ -2339,9 +2380,9 @@ function vPlan(){
   const mesNome=cap(planM.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
   $('#main').innerHTML=head('Planejamento mensal','Tema, objetivo e pautas de cada cliente, mês a mês. Tudo fica guardado: volte nos meses anteriores para consultar.',[{n:plan+'/'+cs.length,l:'clientes planejados em '+mesNome.toLowerCase(),i:'target'},{n:cs.length-plan,l:'sem planejamento',a:cs.length-plan>0,i:'alert'}])+
   `<div class="calhead"><button id="pp" aria-label="Mês anterior">‹</button><h3>${esc(mesNome)}</h3><button id="pn" aria-label="Próximo mês">›</button></div>
-  <div class="pgrid">${cs.map(([cid,c])=>{const f=campDoMes(cid,ym);if(!f)return `<article class="pcard vazio"><div class="pch">${cliAv(cid,c.nome)}<div><b>${esc(c.nome)}</b><small>${esc((c.produtos||[]).join(' · ')||'—')}</small></div></div>${ill('bulb','Mês ainda não planejado','Defina o tema e as pautas deste mês.')}<button class="pri" data-pl="${esc(cid)}">+ Planejar ${esc(mesNome.split(' ')[0].toLowerCase())}</button></article>`;
+  <div class="pgrid">${cs.map(([cid,c])=>{const f=campDoMes(cid,ym);if(!f)return `<article class="pcard vazio"><div class="pch fcl" data-fcli="${esc(cid)}|" role="button" tabindex="0" title="Abrir ficha do cliente">${cliAv(cid,c.nome)}<div><b>${esc(c.nome)}</b><small>${esc((c.produtos||[]).join(' · ')||'—')}</small></div></div>${ill('bulb','Mês ainda não planejado','Defina o tema e as pautas deste mês.')}<button class="pri" data-pl="${esc(cid)}">+ Planejar ${esc(mesNome.split(' ')[0].toLowerCase())}</button></article>`;
    const[id,k]=f;const pc=Math.round(100*prog(k)/EP(k).length);const np=Object.values(pecas).filter(p=>p.campanhaId===id).length;
-   return `<article class="pcard"><div class="pch">${cliAv(cid,c.nome)}<div><b>${esc(c.nome)}</b><small>${esc(k.titulo)}</small></div><span class="ring" style="--p:${pc}"><b>${pc}%</b></span></div>
+   return `<article class="pcard"><div class="pch fcl" data-fcli="${esc(cid)}|" role="button" tabindex="0" title="Abrir ficha do cliente">${cliAv(cid,c.nome)}<div><b>${esc(c.nome)}</b><small>${esc(k.titulo)}</small></div><span class="ring" style="--p:${pc}"><b>${pc}%</b></span></div>
     <div class="tema"><span>Tema</span><b>${esc(k.tema||'Sem tema definido')}</b></div>${k.objetivo?`<p class="note" style="color:var(--ink)">${ic('target')} ${esc(k.objetivo)}</p>`:''}
     ${(k.temas||[]).length?`<div class="pautas">${k.temas.slice(0,5).map(t=>`<span>${ic('bulb')}${esc(t)}</span>`).join('')}${k.temas.length>5?`<span>+${k.temas.length-5}</span>`:''}</div>`:''}
     <div class="meta"><span class="tag">${ic('film')} ${np} peça${np===1?'':'s'}</span><span class="tag">Agora: ${esc((atual(k)||{n:'Concluída'}).n)}</span></div>
@@ -2945,11 +2986,11 @@ async function vClientes(){
   <details class="howto"><summary><b>Como liberar o portal para um cliente</b></summary><ol><li>No cartão do cliente, clique em <b>Vincular acesso</b> e digite o e-mail que ele vai usar.</li><li>Mande para ele o endereço do sistema. Ele entra com Google ou cria uma senha em “Primeiro acesso”, com esse mesmo e-mail.</li><li>Ele passa a ver só as campanhas, peças e entregas dele.</li></ol></details>
   <div class="grid">${vis.map(([id,c])=>{const k=Object.values(camps).filter(x=>x.clienteId===id&&!x.arquivada&&prog(x)<EP(x).length).length;
    const ent=c.entregaveis||{},ym=today.slice(0,7),capM=Object.values(caps).filter(x=>x.clienteId===id&&String(x.data).slice(0,7)===ym).length;
-   return `<div class="box"><h2 class="clh">${cliAv(id,c.nome)}${esc(c.nome)}</h2>${(c.produtos||[]).length?chips(c.produtos):'<p class="note">Nenhum produto cadastrado.</p>'}
-   ${[...ENT,...ENT_TR].some(([k])=>ent[k])?`<div class="entc">${ent.captacoes?`<span class="capq${capM>=ent.captacoes?' ok':''}">${ic('camera')}<b>${ent.captacoes}</b> captaç${ent.captacoes>1?'ões':'ão'}/mês<small>${capM} feita${capM===1?'':'s'} este mês</small></span>`:''}${[...ENT,...ENT_TR].filter(([k])=>k!=='captacoes'&&ent[k]).map(([k,t])=>`<span>${ic(k==='videos'?'play':k==='stories'?'image':k==='fotos'?'camera':k==='campanhasAds'?'trend':'grid')}<b>${ent[k]}</b> ${esc(t.split(' /')[0].toLowerCase())}</span>`).join('')}</div>`:''}<div class="meta">${c.segmento?`<span class="tag">${esc(c.segmento)}</span>`:''}<span class="tag">${k} campanha${k===1?'':'s'} ativa${k===1?'':'s'}</span></div>${c.contato?`<p class="note">${esc(c.contato)}</p>`:''}
-   <div class="ctr">${(()=>{const r=renova(c),st=c.status||'Ativo';return `<span class="tag ${st==='Ativo'?'ok':st==='Pausado'?'adj':''}">${esc(st)}</span>${vetado('valores')?'':c.valor?`<b>${esc(brl(c.valor))}<small>/mês</small></b>`:'<span class="note">Sem valor de contrato</span>'}${r&&st!=='Encerrado'?(dias(r)>=-30?`<span class="tag late">Renova ${esc(fd(r))}</span>`:`<span class="note">Renova ${esc(fd(r))}</span>`):''}${c.venc?`<span class="note">Vence dia ${esc(c.venc)}</span>`:''}`})()}</div>
-   <p class="note">Portal: ${c.uid?esc((ps[c.uid]&&ps[c.uid].name)||'acesso vinculado'):'sem acesso vinculado'}</p>
-   <div class="btns"><button class="sm pri" data-nc="${esc(id)}">+ Campanha</button><button class="sm" data-e="${esc(id)}">Editar</button><button class="sm" data-l="${esc(id)}">${c.uid?'Trocar acesso':'Vincular acesso'}</button>${c.uid?`<button class="sm" data-u="${esc(id)}">Remover acesso</button>`:''}<button class="sm" data-p="${esc(id)}">Ver portal</button></div></div>`}).join('')||'<p class="note">Nenhum cliente cadastrado.</p>'}</div>`;
+   return `<div class="box"><h2 class="clh fcl" data-fcli="${esc(id)}|" role="button" tabindex="0" title="Abrir">${cliAv(id,c.nome)}${esc(c.nome)}<em class="fca">›</em></h2>${(c.produtos||[]).length?chips(c.produtos):'<p class="note">Nenhum produto cadastrado.</p>'}
+   ${[...ENT,...ENT_TR].some(([k])=>ent[k])?`<div class="entc">${ent.captacoes?`<span class="capq fcl${capM>=ent.captacoes?' ok':''}" data-fcli="${esc(id)}|captacoes" role="button" tabindex="0" title="Abrir">${ic('camera')}<b>${ent.captacoes}</b> captaç${ent.captacoes>1?'ões':'ão'}/mês<small>${capM} feita${capM===1?'':'s'} este mês</small></span>`:''}${[...ENT,...ENT_TR].filter(([k])=>k!=='captacoes'&&ent[k]).map(([k,t])=>`<span class="fcl" data-fcli="${esc(id)}|conteudos" role="button" tabindex="0" title="Abrir">${ic(k==='videos'?'play':k==='stories'?'image':k==='fotos'?'camera':k==='campanhasAds'?'trend':'grid')}<b>${ent[k]}</b> ${esc(t.split(' /')[0].toLowerCase())}</span>`).join('')}</div>`:''}<div class="meta">${c.segmento?`<span class="tag">${esc(c.segmento)}</span>`:''}<span class="tag fcl" data-fcli="${esc(id)}|campanhas" role="button" tabindex="0" title="Abrir">${k} campanha${k===1?'':'s'} ativa${k===1?'':'s'} ›</span></div>${c.contato?`<p class="note">${esc(c.contato)}</p>`:''}
+   <div class="ctr">${(()=>{const r=renova(c),st=c.status||'Ativo';return `<span class="tag ${st==='Ativo'?'ok':st==='Pausado'?'adj':''}">${esc(st)}</span>${vetado('valores')?'':c.valor?`<b>${esc(brl(c.valor))}<small>/mês</small></b>`:`<button type="button" class="lk" data-e="${esc(id)}">Sem valor de contrato · cadastrar</button>`}${r&&st!=='Encerrado'?(dias(r)>=-30?`<span class="tag late">Renova ${esc(fd(r))}</span>`:`<span class="note">Renova ${esc(fd(r))}</span>`):''}${c.venc?`<span class="note">Vence dia ${esc(c.venc)}</span>`:''}`})()}</div>
+   <button type="button" class="lk fcpo" ${c.uid?`data-p="${esc(id)}"`:`data-l="${esc(id)}"`}>Portal: ${c.uid?esc((ps[c.uid]&&ps[c.uid].name)||'acesso vinculado')+' · ver':'sem acesso vinculado · vincular'}</button>
+   <div class="btns"><button class="sm pri" data-nc="${esc(id)}">+ Campanha</button><button class="sm" data-e="${esc(id)}">Editar</button><button class="sm" data-l="${esc(id)}">${c.uid?'Trocar acesso':'Vincular acesso'}</button>${c.uid?`<button class="sm" data-u="${esc(id)}">Remover acesso</button>`:''}<button class="sm" data-p="${esc(id)}">Ver portal</button><button class="sm" data-fcli="${esc(id)}|">Abrir ficha</button></div></div>`}).join('')||'<p class="note">Nenhum cliente cadastrado.</p>'}</div>`;
   $('#novoc').onclick=()=>editCliente(null);
   $$('[data-fp]').forEach(b=>b.onclick=()=>{fProd=b.dataset.fp;render()});
   $$('[data-nc]').forEach(b=>b.onclick=()=>{filt.c=b.dataset.nc;editCamp(null)});
@@ -3111,6 +3152,7 @@ function coresDoLogo(src){return new Promise(ok=>{if(!src)return ok(null);const 
   const p=fix(L[0]),s2=L.slice(1).map(fix).find(x=>{if(!x||!p)return false;const a=hx(x),b=hx(p);return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])>90});ok(p?{p,s:s2||p}:null)};im.onerror=()=>ok(null);im.src=src})}
 const lgM=(cid,big)=>{const l=cid&&LOGO(cid);return `<i class="lgm${l?' im':''}${big?' big':''}" aria-hidden="true">${l?`<img src="${esc(l)}" alt="">`:esc(String(nomeCli(cid)||'?')[0])}</i>`};
 const cliN=cid=>lgM(cid)+esc(nomeCli(cid));
+const cliL=(cid,f)=>cid&&clientes[cid]?`<button type="button" class="lk cll" data-fcli="${esc(cid)}|${f||''}" title="Abrir ficha do cliente">${cliN(cid)} ›</button>`:cliN(cid);
 const cliAv=(cid,nome,big)=>{const l=LOGO(cid);return l?`<span class="pav lg${big?' big':''}"><img src="${esc(l)}" alt=""></span>`:`<span class="pav${big?' big':''}">${esc(String(nome||'?')[0])}</span>`};
 const LOGO=cid=>(capas['logo_'+cid]||{}).img||'';
 function quadroVideo(f){return new Promise((ok,er)=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;let feito=false;
