@@ -36,7 +36,9 @@ service cloud.firestore {
     match /rotina/{id} { allow read, write: if equipe(); }
     // Vídeos leves (em partes) para tocar no site: a equipe grava; o cliente lê só os vídeos das peças dele
     match /videos/{id} {
-      allow read: if equipe() || (verificado() && email() in resource.data.get('cli', []));
+      allow read: if equipe() || (verificado() && (email() in resource.data.get('cli', [])
+        || exists(/databases/$(database)/documents/portal/$(email())/itens/$(resource.data.pid))
+        || exists(/databases/$(database)/documents/portal/$(email())/temas/$(resource.data.pid))));
       allow write: if equipe();
     }
 
