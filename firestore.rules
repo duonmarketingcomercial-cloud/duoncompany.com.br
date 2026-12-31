@@ -34,6 +34,11 @@ service cloud.firestore {
     match /captacoes/{id} { allow read, write: if equipe(); }
     // Rotina diária: confirmações da pauta, da distribuição e dos compromissos de amanhã
     match /rotina/{id} { allow read, write: if equipe(); }
+    // Vídeos leves (em partes) para tocar no site: a equipe grava; o cliente lê só os vídeos das peças dele
+    match /videos/{id} {
+      allow read: if equipe() || (verificado() && email() in resource.data.get('cli', []));
+      allow write: if equipe();
+    }
 
     // Configurações: o financeiro e a lista de acessos são só da dona
     match /config/{id} {
